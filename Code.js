@@ -123,7 +123,7 @@ function doGet(e) {
     }
   }
 
-  // 2. Login page removed — HRMS opens only from the Central Portal (SSO)
+  // 2. Login: from the Control Center (?sso=...) or the screen inside Index (see HubAuth.js)
 
   // 3. MAIN HRMS DASHBOARD
   return HtmlService.createTemplateFromFile('Index')
@@ -133,34 +133,6 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-function processLogin(email, password) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName('USERS');
-    const data = sheet.getDataRange().getValues();
-    const headers = data[0];
-
-    const emailIdx = headers.indexOf('Email');
-    const passIdx = headers.indexOf('Password');
-    const statusIdx = headers.indexOf('Status');
-    const nameIdx = headers.indexOf('Name');
-    const roleIdx = headers.indexOf('Role');
-
-    const em = String(email || '').trim().toLowerCase();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][emailIdx]).trim().toLowerCase() === em && String(data[i][passIdx]) === String(password)) {
-        if (data[i][statusIdx] !== 'Active') return { success: false, message: "Account Inactive" };
-
-        const userObj = { email: em, name: data[i][nameIdx], role: data[i][roleIdx] };
-        const expTime = new Date().getTime() + 8 * 60 * 60 * 1000; // 8 hours
-        return { success: true, user: userObj, exp: expTime, sig: hrmsSessionSig_(userObj, expTime) };
-      }
-    }
-    return { success: false, message: "Invalid Email or Password" };
-  } catch (e) {
-    return { success: false, message: "Server Error: " + e.toString() };
-  }
-}
 /** Session signature (SSO_SECRET in Script properties) — the browser cannot change the user, role or expiry. */
 function hrmsSessionSig_(user, exp) {
   const props = PropertiesService.getScriptProperties();
@@ -185,47 +157,6 @@ function checkAuth(clientAuth) {
     Logger.log("Auth Check Error: " + e.toString());
   }
   return { success: false };
-}
-
-/**
- * NAVABHARATH CENTRAL HUB SSO: checks the hub's signed link and starts an 8-hour HRMS session.
- * Name and Role come from the USERS sheet when the email is listed there (needed for "Requested_By"),
- * otherwise from the hub (module role ADMIN = Admin, others = HR).
- */
-function verifyHubSso(p) {
-  try {
-    p = p || {};
-    const email = String(p.loginEmail || '').trim().toLowerCase();
-    if (!email) throw new Error('No hub user received.');
-    const secret = PropertiesService.getScriptProperties().getProperty('SSO_SECRET');
-    if (!secret) throw new Error('SSO_SECRET is not set in Script properties.');
-    const role = String(p.moduleRole || ''), exp = String(p.ssoExp || '');
-    if (!exp || Number(exp) < Date.now()) throw new Error('Hub link expired. Open HRMS again from the Central Hub.');
-    const want = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(email + '|' + role + '|' + exp, secret));
-    if (want !== String(p.ssoSig || '')) throw new Error('Invalid hub link. Open HRMS again from the Central Hub.');
-
-    let name = String(p.loginName || email).trim();
-    let hrmsRole = /^admin$/i.test(role) ? 'Admin' : 'HR';
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('USERS');
-    if (sh) {
-      const d = sh.getDataRange().getValues(), h = d[0].map(x => String(x).trim());
-      const ei = h.indexOf('Email'), ni = h.indexOf('Name'), ri = h.indexOf('Role'), si = h.indexOf('Status');
-      for (let i = 1; i < d.length; i++) {
-        if (ei > -1 && String(d[i][ei]).trim().toLowerCase() === email) {
-          if (si > -1 && String(d[i][si]).trim() && String(d[i][si]).trim() !== 'Active') throw new Error('Your HRMS account is inactive.');
-          if (ni > -1 && d[i][ni]) name = String(d[i][ni]).trim();
-          if (ri > -1 && d[i][ri]) hrmsRole = String(d[i][ri]).trim();
-          break;
-        }
-      }
-    }
-    const user = { email: email, name: name, role: hrmsRole };
-    const expMs = Date.now() + 8 * 60 * 60 * 1000;
-    return { success: true, user: user, exp: expMs, sig: hrmsSessionSig_(user, expMs) };
-  } catch (e) {
-    Logger.log("Hub SSO Error: " + e.message);
-    return { success: false, message: e.message };
-  }
 }
 
 function clearCache() {
@@ -260,43 +191,6 @@ function apiWrapper(clientAuth, actionFunction) {
   } catch (error) {
     Logger.log("API Error: " + error.toString() + "\nStack: " + error.stack);
     return { success: false, message: error.toString(), code: 500 };
-  }
-}
-
-// ============================================================================
-// SSO INTEGRATION: VERIFY TOKEN FROM CENTRAL PORTAL
-// ============================================================================
-function verifyCentralToken(token, username, role, name) {
-  try {
-    if (!token) throw new Error("No token provided");
-
-    // Token verify karna
-    var parts = token.split('.');
-    if (parts.length !== 2) throw new Error("Invalid token format");
-
-    var payloadB64 = parts[0];
-    var payloadStr = Utilities.newBlob(Utilities.base64DecodeWebSafe(payloadB64)).getDataAsString();
-    var payloadArr = payloadStr.split('|');
-
-    var tUser = payloadArr[0];
-    var tExp = parseInt(payloadArr[3], 10);
-
-    if (tUser !== username) throw new Error("User mismatch in token");
-    if (Date.now() > tExp) throw new Error("Session Expired");
-
-    // Valid User Object Generate
-    var userObj = {
-      email: username, 
-      name: name || username,
-      role: role || 'User'
-    };
-
-    var expTime = new Date().getTime() + 8 * 60 * 60 * 1000; // 8 hours local session
-    return { success: true, user: userObj, exp: expTime };
-
-  } catch (e) {
-    Logger.log("SSO Auth Error: " + e.message);
-    return { success: false, message: e.message };
   }
 }
 
