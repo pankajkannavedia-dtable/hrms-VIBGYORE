@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application - Navabharath Packaging</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            indigo: {
+              50:'#EEF6F9',100:'#E3F0D6',200:'#B3D8E5',300:'#9FCB7A',400:'#6FAE45',
+              500:'#0B4F6E',600:'#0B4F6E',700:'#0A4360',800:'#062A40',900:'#122805'
+            },
+            brand: { DEFAULT:'#0B4F6E', dark:'#062A40', cream:'#F2F6F9', teal:'#0E7FA0' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #F2F6F9; }
+    .loader { border-top-color: #0E7FA0; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-fadeIn { animation: fadeIn 0.3s ease-in; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+
+    <!-- HEADER -->
+    <div class="bg-gradient-to-br from-[#0B4F6E] via-[#0B4F6E] to-[#062A40] border-b-4 border-[#0E7FA0] p-6 md:p-8 text-center">
+      <img src="https://5.imimg.com/data5/JY/MJ/QS/SELLER-4275406/capture-90x90.PNG"
+           class="mx-auto h-14 w-auto mb-3 p-2 bg-white rounded-2xl shadow-md" alt="Navabharath">
+      <p class="text-[11px] font-black text-[#A5E0EE] uppercase tracking-widest mb-1">Navabharath Packaging</p>
+      <h1 class="text-lg md:text-xl font-bold text-white">Job Application Form</h1>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading-overlay" class="p-16 md:p-20 text-center">
+      <div class="loader inline-block w-12 h-12 border-4 border-slate-200 rounded-full mb-4"></div>
+      <p class="text-slate-500 font-bold text-sm">Loading Job Details...</p>
+    </div>
+
+    <!-- FORM -->
+    <form id="appForm" class="hidden p-5 md:p-8 space-y-6" onsubmit="handleFormSubmit(event)">
+
+      <!-- Auto-filled job info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-100">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Applying For (Designation)</label>
+          <input type="text" id="desig" disabled
+            class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold text-indigo-600">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Department</label>
+          <input type="text" id="dept" disabled
+            class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-600">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Candidate Name (as per Aadhaar) <span class="text-red-500">*</span></label>
+          <input type="text" id="name" required
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Email ID <span class="text-red-500">*</span></label>
+          <input type="email" id="email" required placeholder="example@mail.com"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Contact Number <span class="text-red-500">*</span></label>
+          <input type="tel" id="phone" required maxlength="10" pattern="[0-9]{10}"
+            title="Please enter exactly 10 digits"
+            oninput="this.value = this.value.replace(/[^0-9]/g,'');"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Source <span class="text-red-500">*</span></label>
+          <select id="source" required onchange="toggleReferral()"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition cursor-pointer">
+            <option value="">-- Select Source --</option>
+          </select>
+        </div>
+
+        <!-- Referral (conditional) -->
+        <div id="referral_fields" class="md:col-span-2 hidden animate-fadeIn">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Referrer Name <span class="text-red-500">*</span></label>
+              <input type="text" id="referrer_name"
+                class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm outline-none focus:border-indigo-600 transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Referrer Email <span class="text-red-500">*</span></label>
+              <input type="email" id="referrer_email" placeholder="referrer@mail.com"
+                class="w-full bg-white border border-slate-300 rounded-lg p-3 text-sm outline-none focus:border-indigo-600 transition">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Current Address <span class="text-red-500">*</span></label>
+          <input type="text" id="loc" required
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Age <span class="text-red-500">*</span></label>
+          <input type="number" id="age" required min="16" max="75"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Qualification <span class="text-red-500">*</span></label>
+          <input type="text" id="qual" required
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Upload Resume (PDF / DOC) <span class="text-red-500">*</span></label>
+          <p class="text-[11px] text-slate-400 mb-2">Maximum file size allowed is 2MB.</p>
+          <input type="file" id="resume" required accept=".pdf,.doc,.docx"
+            class="w-full text-xs p-3 border-2 border-dashed border-slate-200 rounded-lg bg-slate-50 file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Are you a Fresher or Experienced? <span class="text-red-500">*</span></label>
+          <select id="experience_type" required onchange="toggleExperienceFields()"
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition cursor-pointer">
+            <option value="">-- Select --</option>
+            <option value="Fresher">Fresher</option>
+            <option value="Experienced">Experienced</option>
+          </select>
+        </div>
+
+        <!-- Experience block (conditional) -->
+        <div id="experienced_fields" class="md:col-span-2 hidden animate-fadeIn">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Total Experience (Yrs) <span class="text-red-500">*</span></label>
+              <input type="text" id="exp"
+                class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Notice Period (Days) <span class="text-red-500">*</span></label>
+              <input type="text" id="notice" placeholder="e.g. 30 or Immediate"
+                class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Current / Last CTC (LPA) <span class="text-red-500">*</span></label>
+              <input type="text" id="cctc"
+                class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Reason for Job Change <span class="text-red-500">*</span></label>
+              <textarea id="reasonJobChange" rows="2" maxlength="500"
+                placeholder="e.g. Career growth, relocation, better opportunity"
+                class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition resize-none"></textarea>
+            </div>
+          
+          </div>
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Expected CTC (LPA) <span class="text-red-500">*</span></label>
+          <input type="text" id="ectc" required
+            class="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm outline-none focus:bg-white focus:border-indigo-600 transition">
+        </div>
+
+      </div>
+
+      <button type="submit" id="submitBtn"
+        class="w-full bg-gradient-to-r from-[#0B4F6E] via-[#0B4F6E] to-[#0E7FA0] hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg transition-all active:scale-[0.98] uppercase text-xs tracking-widest">
+        Submit Application
+      </button>
+    </form>
+
+    <!-- SUCCESS -->
+    <div id="success-msg" class="hidden p-16 md:p-20 text-center animate-fadeIn">
+      <div class="text-6xl mb-6">✅</div>
+      <h2 class="text-2xl font-bold text-slate-800">Application Submitted!</h2>
+      <p id="final-id" class="text-indigo-600 mt-2 font-bold text-lg"></p>
+      <p class="text-slate-400 mt-4 text-sm">Thank you for applying. Our team will review your profile shortly.</p>
+    </div>
+  </div>
+ 
+
+<script>
+  const reqNoFromUrl = "<?= reqNo ?>";
+  const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
+  window.onload = () => {
+    // Auto-fetch job details from Request No
+    google.script.run
+      .withSuccessHandler(function(job) {
+        if (!job) {
+          document.body.innerHTML = '<div class="p-20 text-center font-bold text-red-500">Invalid or Expired Job Link</div>';
+          return;
+        }
+        document.getElementById('desig').value = job.desig;
+        document.getElementById('dept').value  = job.dept;
+        document.getElementById('loading-overlay').classList.add('hidden');
+        document.getElementById('appForm').classList.remove('hidden');
+      })
+      .getJobInfoForForm(reqNoFromUrl);
+
+    // Source dropdown (backend { success, data } bhejta hai)
+    const DEFAULT_SOURCES = ['LinkedIn', 'Naukri', 'Indeed', 'Website', 'Referral', 'Other'];
+    const fillSources = function (list) {
+      const sel = document.getElementById('source');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Select Source --</option>' +
+        list.map(s => `<option value="${s}">${s}</option>`).join('');
+    };
+    google.script.run
+      .withSuccessHandler(function (res) {
+        const list = Array.isArray(res) ? res : ((res && res.data) || []);
+        fillSources(list.length ? list : DEFAULT_SOURCES);
+      })
+      .withFailureHandler(function () { fillSources(DEFAULT_SOURCES); })
+      .getDropdownSources();
+
+    // Qualification dropdown from 'Dropdowns' sheet (text box hi rahega agar list khali/fail ho)
+google.script.run
+  .withSuccessHandler(function (res) {
+    const list = (res && res.data && res.data.qualifications) || [];
+    if (!list.length) return;
+    const old = document.getElementById('qual');
+    if (!old) return;
+    const sel = document.createElement('select');
+    sel.id = 'qual';
+    sel.required = true;
+    sel.className = old.className + ' cursor-pointer';
+    sel.innerHTML = '<option value="">-- Select Qualification --</option>' +
+      list.map(function (q) {
+        const safe = String(q).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        return '<option value="' + safe + '">' + safe + '</option>';
+      }).join('');
+    old.replaceWith(sel);
+  })
+  .withFailureHandler(function () { /* text box rehne do */ })
+  .getMasterDropdowns();
+  };
+
+  function toggleReferral() {
+    const isReferral = document.getElementById('source').value === 'Referral';
+    const box  = document.getElementById('referral_fields');
+    const rName = document.getElementById('referrer_name');
+    const rMail = document.getElementById('referrer_email');
+
+    box.classList.toggle('hidden', !isReferral);
+    rName.required = isReferral;
+    rMail.required = isReferral;
+    if (!isReferral) { rName.value = ''; rMail.value = ''; }
+  }
+
+  function toggleExperienceFields() {
+    const sel = document.getElementById('experience_type').value;
+    const show = (sel === 'Experienced');
+    document.getElementById('experienced_fields').classList.toggle('hidden', !show);
+    // Experience details mandatory only for Experienced candidates
+    ['exp', 'notice', 'cctc', 'reasonJobChange'].forEach(id => document.getElementById(id).required = show);
+    if (!show) {
+      ['exp','notice','cctc','reasonJobChange'].forEach(id => document.getElementById(id).value = '');
+    }
+  }
+
+  const fileToBase64 = file => new Promise((resolve, reject) => {
+    if (file.size > MAX_FILE_BYTES) {
+      reject(new Error('File is larger than 2MB. Please compress and retry.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload  = () => resolve({ data: reader.result.split(',')[1], mimeType: file.type });
+    reader.onerror = err => reject(err);
+  });
+
+  async function handleFormSubmit(event) {
+    event.preventDefault();
+    const btn  = document.getElementById('submitBtn');
+    const file = document.getElementById('resume').files[0];
+
+    btn.disabled = true;
+    btn.innerText = 'Processing... Please wait';
+
+    try {
+      const resumeProcessed = await fileToBase64(file);
+      const expType = document.getElementById('experience_type').value;
+      const isFresher = expType === 'Fresher';
+
+      const payload = {
+        requestNo: reqNoFromUrl,
+        dept:      document.getElementById('dept').value,
+        desig:     document.getElementById('desig').value,
+        name:      document.getElementById('name').value,
+        email:     document.getElementById('email').value,
+        phone:     document.getElementById('phone').value,
+        source:    document.getElementById('source').value,
+        referrerName:  document.getElementById('referrer_name').value || "N/A",
+        referrerEmail: document.getElementById('referrer_email').value || "N/A",
+        loc:       document.getElementById('loc').value,
+        age:       document.getElementById('age').value,
+        qual:      document.getElementById('qual').value,
+        exp:       isFresher ? 'Fresher' : (document.getElementById('exp').value || 'N/A'),
+        status:    isFresher ? 'N/A' : expType,
+        notice:    isFresher ? 'N/A' : (document.getElementById('notice').value || 'N/A'),
+        cctc:      isFresher ? 'N/A' : (document.getElementById('cctc').value || 'N/A'),
+        reasonJobChange: isFresher ? 'N/A' : (document.getElementById('reasonJobChange').value || ''),
+        ectc:      document.getElementById('ectc').value,
+        fileData:  resumeProcessed.data,
+        mimeType:  resumeProcessed.mimeType,
+        
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.success) {
+            document.getElementById('appForm').classList.add('hidden');
+            document.getElementById('success-msg').classList.remove('hidden');
+            document.getElementById('final-id').innerText = res.message;
+          } else {
+            alert('Submission Failed: ' + res.message);
+            btn.disabled = false;
+            btn.innerText = 'Submit Application';
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert('Server Error: ' + err.toString());
+          btn.disabled = false;
+          btn.innerText = 'Submit Application';
+        })
+        .processPublicCandidateSubmission(payload);
+
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.innerText = 'Submit Application';
+    }
+  }
+  
+</script>
+</body>
+</html>

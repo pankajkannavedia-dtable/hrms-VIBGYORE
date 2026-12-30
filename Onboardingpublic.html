@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding - Navabharath Packaging</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #F4F6F2; }
+    .loader { border-top-color: #4E9A2A; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fld { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none; transition: all .15s; }
+    .fld:focus { background: #fff; border-color: #2D5C00; }
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+
+    <!-- HEADER -->
+    <div class="bg-gradient-to-br from-[#3E7A12] via-[#2D5C00] to-[#183600] border-b-4 border-[#4E9A2A] p-6 md:p-8 text-center">
+      <img src="https://5.imimg.com/data5/JY/MJ/QS/SELLER-4275406/capture-90x90.PNG"
+           class="mx-auto h-14 w-auto mb-3 p-2 bg-white rounded-2xl shadow-md" alt="Navabharath Packaging">
+      <p class="text-[11px] font-black text-[#C5E86C] uppercase tracking-widest mb-1">Navabharath Packaging</p>
+      <h1 id="page-title" class="text-lg md:text-xl font-bold text-white">Onboarding</h1>
+      <p id="page-sub" class="text-xs text-white/70 mt-1"></p>
+    </div>
+
+    <!-- LOADING -->
+    <div id="box-loading" class="p-16 text-center">
+      <div class="loader inline-block w-12 h-12 border-4 border-slate-200 rounded-full mb-4"></div>
+      <p class="text-slate-500 font-bold text-sm">Loading...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div id="box-error" class="hidden p-16 text-center">
+      <div class="text-5xl mb-4">⚠️</div>
+      <p id="error-text" class="text-rose-600 font-bold"></p>
+    </div>
+
+    <!-- DOCUMENT UPLOAD -->
+    <div id="box-docs" class="hidden p-5 md:p-8 space-y-4">
+      <p class="text-sm text-slate-600">Please upload clear scans or photos (PDF / JPG / PNG, max 5 MB each). Fields marked <span class="text-rose-500 font-bold">*</span> are required. Already uploaded documents can be re-uploaded to replace them.</p>
+      <div id="doc-list" class="space-y-3"></div>
+      <p id="doc-progress" class="text-xs font-bold text-indigo-700"></p>
+      <button id="btn-docs" onclick="submitDocs()"
+        class="w-full bg-gradient-to-r from-[#2D5C00] via-[#3E7A12] to-[#4E9A2A] hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg uppercase text-xs tracking-widest">
+        Upload Documents
+      </button>
+    </div>
+
+    <!-- JOINING FORM -->
+    <form id="box-join" class="hidden p-5 md:p-8 space-y-4" onsubmit="submitJoin(event)">
+      <p id="join-note" class="text-sm text-slate-600">Please fill in your details carefully. Fields marked <span class="text-rose-500 font-bold">*</span> are required.</p>
+      <div id="join-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <button type="submit" id="btn-join"
+        class="w-full bg-gradient-to-r from-[#2D5C00] via-[#3E7A12] to-[#4E9A2A] hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg uppercase text-xs tracking-widest">
+        Submit Joining Form
+      </button>
+    </form>
+
+    <!-- SUCCESS -->
+    <div id="box-success" class="hidden p-16 text-center">
+      <div class="text-6xl mb-5">✅</div>
+      <h2 id="success-title" class="text-2xl font-bold text-slate-800">Thank you!</h2>
+      <p id="success-text" class="text-slate-500 mt-3 text-sm"></p>
+    </div>
+  </div>
+
+<script>
+  const MODE = "<?= mode ?>";
+  const CID  = "<?= cid ?>";
+  const KEY  = "<?= key ?>";
+  const MAX_BYTES = 5 * 1024 * 1024;
+  let CTX = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function show(id) {
+    ['box-loading', 'box-error', 'box-docs', 'box-join', 'box-success'].forEach(b =>
+      document.getElementById(b).classList.toggle('hidden', b !== id));
+  }
+  function fail(msg) {
+    document.getElementById('error-text').innerText = msg;
+    show('box-error');
+  }
+
+  window.onload = function () {
+    document.getElementById('page-title').innerText = MODE === 'join' ? 'Joining Form' : 'Document Upload';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.success) return fail((res && res.message) || 'This link is invalid.');
+        CTX = res.data;
+        document.getElementById('page-sub').innerText = CTX.name ? ('Welcome, ' + CTX.name) : '';
+        if (MODE === 'join') renderJoin(); else renderDocs();
+      })
+      .withFailureHandler(function (e) { fail('Could not load: ' + e); })
+      .getPublicOnboardingContext(CID, KEY, MODE);
+  };
+
+  /* ---------- Documents ---------- */
+  function renderDocs() {
+    document.getElementById('doc-list').innerHTML = CTX.documents.map((d, i) => `
+      <div class="p-3 rounded-xl border ${d.uploaded ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'}">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <p class="text-sm font-bold text-slate-700">${esc(d.name)} ${d.required ? '<span class="text-rose-500">*</span>' : '<span class="text-[11px] text-slate-400 font-semibold">(if applicable)</span>'}</p>
+          ${d.uploaded ? '<span class="text-[10px] font-black text-emerald-700 uppercase">✓ Uploaded</span>' : ''}
+        </div>
+        <input type="file" id="doc-${i}" accept=".pdf,.jpg,.jpeg,.png,.webp"
+          class="w-full text-xs file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700">
+      </div>`).join('');
+    show('box-docs');
+  }
+
+  function readFile(f) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve({ name: f.name, mimeType: f.type, data: String(r.result).split(',')[1] });
+      r.onerror = reject;
+      r.readAsDataURL(f);
+    });
+  }
+
+  function uploadOne(docName, file) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(res => (res && res.success) ? resolve() : reject(new Error((res && res.message) || 'Upload failed')))
+        .withFailureHandler(reject)
+        .submitOnboardingDocument(CID, KEY, docName, file);
+    });
+  }
+
+  async function submitDocs() {
+    const picks = [];
+    for (let i = 0; i < CTX.documents.length; i++) {
+      const d = CTX.documents[i];
+      const f = document.getElementById('doc-' + i).files[0];
+      if (!f && d.required && !d.uploaded) return alert('Please upload: ' + d.name);
+      if (f && f.size > MAX_BYTES) return alert(d.name + ': file is larger than 5 MB.');
+      if (f) picks.push({ doc: d.name, file: f });
+    }
+    if (!picks.length) return alert('Please choose at least one file to upload.');
+
+    const btn = document.getElementById('btn-docs');
+    const prog = document.getElementById('doc-progress');
+    btn.disabled = true;
+    btn.innerText = 'Uploading... please wait';
+    try {
+      for (let i = 0; i < picks.length; i++) {
+        prog.innerText = 'Uploading ' + (i + 1) + ' of ' + picks.length + ': ' + picks[i].doc;
+        await uploadOne(picks[i].doc, await readFile(picks[i].file));
+      }
+      document.getElementById('success-title').innerText = 'Documents uploaded!';
+      document.getElementById('success-text').innerText = 'Thank you. Our HR team will review your documents.';
+      show('box-success');
+    } catch (e) {
+      alert('Upload failed: ' + (e.message || e));
+      btn.disabled = false;
+      btn.innerText = 'Upload Documents';
+      prog.innerText = '';
+    }
+  }
+
+  /* ---------- Joining Form ---------- */
+  function renderJoin() {
+    if (CTX.joiningSubmittedOn) {
+      document.getElementById('join-note').innerHTML =
+        '<span class="text-emerald-700 font-bold">You already submitted this form on ' + esc(CTX.joiningSubmittedOn) +
+        '.</span> Submitting again will replace your earlier details.';
+    }
+    document.getElementById('join-fields').innerHTML = CTX.fields.map(f => {
+      const req = f.r ? ' required' : '';
+      const star = f.r ? ' <span class="text-rose-500">*</span>' : '';
+      const full = (f.t === 'textarea') ? ' md:col-span-2' : '';
+      let input;
+      if (f.t === 'select') {
+        input = '<select id="jf-' + f.k + '" class="fld cursor-pointer"' + req + '><option value="">-- Select --</option>' +
+          f.o.map(o => '<option>' + esc(o) + '</option>').join('') + '</select>';
+      } else if (f.t === 'textarea') {
+        input = '<textarea id="jf-' + f.k + '" rows="2" class="fld resize-none"' + req + '></textarea>';
+      } else {
+        const type = f.t === 'tel' ? 'tel' : (f.t === 'email' ? 'email' : (f.t === 'date' ? 'date' : 'text'));
+        const extra = f.t === 'tel' ? ' maxlength="10" pattern="[0-9]{10}" title="10-digit number" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"' : '';
+        input = '<input type="' + type + '" id="jf-' + f.k + '" class="fld"' + req + extra + '>';
+      }
+      return '<div class="' + full.trim() + '"><label class="lbl">' + esc(f.l) + star + '</label>' + input + '</div>';
+    }).join('');
+    show('box-join');
+  }
+
+  function submitJoin(ev) {
+    ev.preventDefault();
+    const values = {};
+    CTX.fields.forEach(f => { values[f.k] = (document.getElementById('jf-' + f.k) || {}).value || ''; });
+
+    const btn = document.getElementById('btn-join');
+    btn.disabled = true;
+    btn.innerText = 'Submitting... please wait';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.success) {
+          document.getElementById('success-title').innerText = 'Joining Form submitted!';
+          document.getElementById('success-text').innerText = 'Thank you. Our HR team has received your details.';
+          show('box-success');
+        } else {
+          alert((res && res.message) || 'Submission failed.');
+          btn.disabled = false;
+          btn.innerText = 'Submit Joining Form';
+        }
+      })
+      .withFailureHandler(function (e) {
+        alert('Server error: ' + e);
+        btn.disabled = false;
+        btn.innerText = 'Submit Joining Form';
+      })
+      .submitJoiningForm(CID, KEY, values);
+  }
+</script>
+</body>
+</html>

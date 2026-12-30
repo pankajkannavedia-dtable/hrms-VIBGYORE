@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIBGYOR HRMS</title>
+
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+                   colors: {
+            // VIBGYOR palette: every indigo-* class = Vibgyor teal-blue, violet-* = hover shade, lime-* = light cyan accent
+            indigo: {
+              50:  '#EEF6F9',
+              100: '#D9ECF2',
+              200: '#B3D8E5',
+              300: '#7FBCD2',
+              400: '#3F95B5',
+              500: '#0E6A86',
+              600: '#0B4F6E',   // primary Vibgyor teal-blue
+              700: '#0A4360',
+              800: '#083650',
+              900: '#062A40',
+              950: '#041C2C'
+            },
+            violet: {
+              50:  '#EEF6F9',
+              100: '#D9ECF2',
+              600: '#0E6A86',
+              700: '#0A4360'
+            },
+            lime: {
+              50:  '#ECF8FB',
+              100: '#CFEFF6',
+              200: '#A5E0EE',
+              300: '#6FCBE2',
+              400: '#36B1D0',
+              500: '#1497BB',
+              600: '#0E7FA0',
+              700: '#0B6683',
+              800: '#0A5269',
+              900: '#083F51'
+            },
+            brand: {
+              DEFAULT: '#0B4F6E',
+              dark:    '#062A40',
+              cream:   '#F2F6F9',
+              teal:    '#0E7FA0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+      --brand: #0B4F6E;
+      --brand-dark: #062A40;
+      --brand-cream: #F2F6F9;
+      --brand-teal: #0E7FA0;
+      /* used by the candidate profile popup */
+      --color-background-primary: #FFFFFF;
+      --color-background-secondary: #F6FAF3;
+      --color-border-tertiary: #E3ECF4;
+      --color-border-secondary: #CBD9E4;
+      --color-text-primary: #0B2A4A;
+      --color-text-secondary: #64748B;
+    }
+
+    body { font-family: 'Inter', sans-serif; background-color: var(--brand-cream); }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hover-card { transition: all 0.2s ease; }
+
+    .custom-table-scroll::-webkit-scrollbar { height: 10px; }
+    .custom-table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+    .custom-table-scroll::-webkit-scrollbar-thumb { background: var(--brand); border-radius: 10px; border: 3px solid #f1f5f9; }
+
+    #form-job input, #form-job select, #form-job textarea { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    #form-job input:focus, #form-job select:focus, #form-job textarea:focus {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 15px -3px rgba(14, 127, 160, 0.15);
+    }
+    #form-job select {
+      -webkit-appearance: none; -moz-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.75rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; padding-right: 2.5rem;
+    }
+
+    th.sortable { cursor: pointer; position: relative; transition: background 0.2s; }
+    th.sortable:hover { background-color: #E8F2F7; }
+    th.sortable::after { content: '↕'; position: absolute; right: 8px; font-size: 0.9em; }
+  </style>
+
+<!-- ===================== NAVABHARATH UI (compact, green) ===================== -->
+<style id="nb-ui">
+  /* 1. Base & typography */
+  body { font-size: 13.5px; color: #1e293b; -webkit-font-smoothing: antialiased; }
+  #page-title { font-size: 12px !important; color: #0B4F6E !important; letter-spacing: .08em; }
+  #app-content h3:is(.text-2xl, .text-xl, .text-lg) {
+    font-size: 1.05rem !important; line-height: 1.5rem !important; font-weight: 800; color: #0B4F6E; letter-spacing: -.01em;
+  }
+  #app-content .text-3xl { font-size: 1.5rem !important; line-height: 1.9rem !important; }
+  #app-content .text-2xl { font-size: 1.25rem !important; line-height: 1.7rem !important; }
+
+  /* 2. Page spacing */
+  #app-content { padding: 1rem !important; }
+  @media (min-width: 768px) { #app-content { padding: 1.25rem 1.5rem !important; } }
+  #app-content .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem !important; }
+  #app-content .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: .75rem !important; }
+  #app-content .gap-6 { gap: 1rem !important; }
+  #app-content .mt-8 { margin-top: 1rem !important; }
+  #app-content .mb-6 { margin-bottom: 1rem !important; }
+  #app-content :is(.p-8, .p-10) { padding: 1.25rem !important; }
+  #app-content .p-6 { padding: 1.125rem !important; }
+  #app-content .p-5 { padding: 1rem !important; }
+
+  /* 3. Cards */
+  #app-content :is(.rounded-2xl, .rounded-3xl, .rounded-\[2rem\]) { border-radius: 14px !important; }
+  #app-content .bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl).border {
+    border-color: #E3ECF4 !important;
+    box-shadow: 0 1px 2px rgba(11,42,74,.04), 0 1px 3px rgba(11,42,74,.06) !important;
+  }
+  #app-content .hover-card:hover { transform: none !important; box-shadow: 0 8px 22px -10px rgba(11,79,110,.25) !important; border-color: #B3D8E5 !important; }
+  #app-content .hover\:scale-105:hover { transform: none !important; }
+  #app-content .shadow-lg { box-shadow: 0 6px 16px -8px rgba(11,79,110,.35) !important; }
+  #thought-banner > div { padding: .75rem 1rem !important; }
+
+  /* 4. Tables */
+  #app-content .overflow-hidden:has(> table) { overflow-x: auto !important; overflow-y: hidden !important; }
+  #app-content table:not([class*="min-w-"]) { min-width: 680px; }
+  #app-content thead th { font-size: 10px !important; letter-spacing: .06em; padding-top: .7rem !important; padding-bottom: .7rem !important; white-space: nowrap; color: #0B4F6E !important; }
+  #app-content thead { background: #F1F7FA !important; }
+  #app-content tbody td { padding-top: .7rem !important; padding-bottom: .7rem !important; }
+  #app-content :is(thead th, tbody td):is(.px-6, .px-8) { padding-left: 1rem !important; padding-right: 1rem !important; }
+  #app-content tbody tr:hover { background-color: #F1F7FA; }
+
+  /* 5. Calendars */
+  #app-content .grid-cols-7 > div.py-3 { padding-top: 6px !important; padding-bottom: 6px !important; font-size: 9.5px !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div { min-height: 64px !important; padding: 4px 5px !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > span { font-size: 10px !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > span.w-6 { width: 20px !important; height: 20px !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div { margin-top: 3px !important; max-height: 46px !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div > div {
+    padding: 2px 5px !important; margin-bottom: 2px !important; border-radius: 6px !important; border-left-width: 3px !important;
+  }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div > div p { font-size: 8.5px !important; line-height: 1.25 !important; }
+  :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div > div p:nth-child(3) { display: none; }
+
+  /* 6. Charts */
+  #app-content .h-64 { height: 220px !important; }
+  #app-content div.bg-white:has(> div > #callingActivityChart) { display: none !important; }
+
+  /* 7. Pop-ups */
+  :is([id$="-modal"], [id^="modal-"]).fixed { padding: 1rem !important; }
+  :is([id$="-modal"], [id^="modal-"]).fixed > div { width: 100%; max-height: 88vh !important; border-radius: 16px !important; }
+  :is(#job-details-modal, #link-job-modal, #posting-modal) > div { overflow-y: auto; }
+  :is(#link-job-modal, #posting-modal, #modal-sch-hr, #modal-act-hr, #modal-sch-ceo, #modal-act-ceo, #modal-sch-final, #modal-act-final) > div { max-width: 460px !important; }
+  :is(#job-details-modal, #calling-eval-modal, #calling-history-modal, #final-decision-modal) > div { max-width: 680px !important; }
+  :is(#job-modal, #manual-lead-modal, #candidate-view-modal) > div { max-width: 860px !important; }
+  #modal-onboarding-master > div { max-width: 1080px !important; height: min(84vh, 760px) !important; }
+  #ob-sidebar-tabs { width: 240px !important; }
+  :is([id$="-modal"], [id^="modal-"]) :is(.p-8, .p-10) { padding: 1.25rem !important; }
+  :is([id$="-modal"], [id^="modal-"]) :is(.px-8, .px-10) { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+  :is([id$="-modal"], [id^="modal-"]) .py-6 { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+  :is([id$="-modal"], [id^="modal-"]) :is(input, select, textarea).p-4 { padding: .65rem .8rem !important; }
+  :is([id$="-modal"], [id^="modal-"]) :is(.rounded-2xl, .rounded-3xl, .rounded-\[2rem\], .rounded-\[2\.5rem\]) { border-radius: 12px !important; }
+
+  /* Thin progress line while a tab loads its data (the page itself shows at once) */
+  #nav-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 10060; background: linear-gradient(90deg, #36B1D0, #A5E0EE); opacity: 0; pointer-events: none; }
+  #nav-progress.on { opacity: 1; width: 85%; transition: width 6s cubic-bezier(.1,.6,.2,1), opacity .15s; }
+  #nav-progress.done { opacity: 0; width: 100%; transition: width .2s, opacity .4s .2s; }
+
+  /* VIBGYOR 7-colour strip under the header and on top of the login card */
+  header, #spa-login-overlay > div > div:first-child { border-image: linear-gradient(90deg,#7b3fe4,#4338a8,#2f6fdb,#2ea36b,#f2c230,#f08a24,#d8363a) 1; }
+
+  /* 8. Top navigation */
+  .top-nav-btn.is-active { color: #fff !important; border-bottom-color: #A5E0EE !important; background: rgba(255,255,255,.08); }
+
+  /* 9. Opened from the Central Hub: one slim bar, no logo / user / logout */
+  body.in-portal button[title="Logout"] { display: none !important; }
+  body.in-portal header { flex-direction: row-reverse !important; align-items: center; border-bottom-width: 3px !important; }
+  body.in-portal header > div:first-child { height: auto !important; padding: 0 12px !important; flex-shrink: 0; }
+  body.in-portal header > div:first-child > div:first-child { display: none !important; }
+  body.in-portal header > div:first-child .text-right { display: none !important; }
+  body.in-portal header > div:last-child { flex: 1; min-width: 0; background: transparent !important; }
+  body.in-portal .top-nav-btn { padding-top: 10px !important; padding-bottom: 10px !important; }
+
+  /* 10. Interview steps: metrics in one row + calendar toggle */
+  #app-content .metric-one-row > h4 { display: none !important; }
+  #app-content .metric-one-row > * > div { padding: .7rem .85rem !important; border-radius: 12px !important; box-shadow: none !important; }
+  #app-content .metric-one-row p.mt-2 { display: none !important; }
+  #app-content .metric-one-row :is(.text-3xl, .text-2xl) { font-size: 1.25rem !important; line-height: 1.6rem !important; margin-top: 2px !important; }
+  #app-content .metric-one-row > * > div > p:first-child { font-size: 9.5px !important; letter-spacing: .05em; }
+  .cal-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    background: #fff; color: #0B4F6E; border: 1px solid #E2E8F0; cursor: pointer; transition: all .15s ease;
+  }
+  .cal-toggle-btn:hover { border-color: #0E7FA0; color: #0E7FA0; }
+
+  /* 11. Field errors */
+  .field-error { border-color: #ef4444 !important; background: #fff5f5 !important; box-shadow: 0 0 0 3px rgba(239, 68, 68, .12) !important; }
+  .field-error-msg { color: #dc2626; font-size: 11px; font-weight: 700; margin: 4px 0 0 4px; }
+
+  /* 12. No scoring in HR Interview */
+  div:has(> #hr-dec-score) { display: none !important; }
+
+  /* 13. Phones */
+  @media (max-width: 640px) {
+    #app-content .text-3xl { font-size: 1.3rem !important; line-height: 1.7rem !important; }
+    #app-content .h-64 { height: 200px !important; }
+    :is([id$="-modal"], [id^="modal-"]).fixed { align-items: flex-end !important; padding: 0 !important; }
+    :is([id$="-modal"], [id^="modal-"]).fixed > div { max-width: 100% !important; max-height: 92vh !important; border-radius: 18px 18px 0 0 !important; }
+    #modal-onboarding-master > div { height: 92vh !important; }
+    #modal-onboarding-master .flex.flex-1.overflow-hidden { flex-direction: column; }
+    #ob-sidebar-tabs { width: 100% !important; flex-direction: row !important; overflow-x: auto; border-right: 0 !important; border-bottom: 1px solid #E2E8F0; padding: .5rem !important; }
+    #ob-sidebar-tabs > div { min-width: 150px; flex-shrink: 0; }
+    :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div { min-height: 46px !important; padding: 3px !important; }
+    :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div > div p:not(:first-child) { display: none; }
+    :is(#calendar-grid, #calendar-grid-ceo, #final-calendar-grid) > div > div > div p { font-size: 7.5px !important; }
+  }
+</style>
+</head>
+
+<body class="flex h-screen overflow-hidden text-slate-800">
+
+  <div id="nav-progress" aria-hidden="true"></div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[10050] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================== -->
+  <!-- MAIN LAYOUT WITH TOP NAVIGATION             -->
+  <!-- ========================================== -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50 w-full">
+
+    <header class="bg-[#0B4F6E] border-b-4 border-[#36B1D0] flex flex-col z-30 shadow-md flex-shrink-0">
+      <!-- TOP ROW: logo & user -->
+      <div class="h-14 flex items-center justify-between px-4 md:px-8">
+        <div class="flex items-center cursor-pointer gap-3" onclick="navigate('overview')">
+          <img src="https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png" onerror="this.style.display='none'" class="h-9 w-11 bg-white p-1 rounded-lg object-contain" alt="VIBGYOR">
+          <div class="leading-tight hidden sm:block">
+            <div class="font-black text-sm md:text-base text-white tracking-widest uppercase">VIBGYOR</div>
+            <div class="text-[10px] font-bold text-lime-200 uppercase tracking-widest">HRMS · Recruitment</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div id="header-action-container"></div>
+          <button onclick="openWorkingSheet()" title="Open Google Sheet" class="text-white/60 hover:text-lime-300 hidden sm:block">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </button>
+          <div class="text-right hidden sm:block border-l border-white/20 pl-4">
+            <div class="text-xs font-bold text-white" id="user-name">User</div>
+            <div class="text-[10px] text-lime-200 uppercase tracking-widest" id="user-role">Role</div>
+          </div>
+          <button onclick="appLogout()" class="p-2 text-white/60 hover:text-rose-300 transition-colors" title="Logout">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW: navigation -->
+      <div class="bg-black/10 px-4 md:px-8 overflow-x-auto custom-scrollbar flex items-center gap-1 sm:gap-2">
+        <button id="nav-overview" onclick="navigate('overview')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Dashboard</button>
+        <button id="nav-job_creation" onclick="navigate('job_creation')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Job Creation</button>
+        <button id="nav-jd_post_portal" onclick="navigate('jd_post_portal')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">JD Post Portal</button>
+        <button id="nav-pre_screening" onclick="navigate('pre_screening')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Screening</button>
+        <button id="nav-calling" onclick="navigate('calling')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Calling</button>
+        <button id="nav-final_interview" onclick="navigate('final_interview')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Technical</button>
+        <button id="nav-ceo_interview" onclick="navigate('ceo_interview')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Management</button>
+        <button id="nav-decision" onclick="navigate('decision')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Final Decision</button>
+        <button id="nav-onboarding" onclick="navigate('onboarding')" class="top-nav-btn px-4 py-3 text-[11px] font-black uppercase tracking-widest text-white/60 hover:text-white border-b-2 border-transparent transition-all whitespace-nowrap">Onboarding</button>
+      </div>
+    </header>
+
+    <!-- Page title bar -->
+    <div class="min-h-[40px] bg-white border-b border-slate-200 flex items-center px-4 md:px-8 py-2 flex-shrink-0">
+      <h2 id="page-title" class="text-[10px] md:text-[11px] font-black uppercase tracking-widest truncate">Dashboard</h2>
+      <div class="ml-auto flex items-center gap-2">
+        <span class="w-2 h-2 bg-lime-500 rounded-full animate-pulse"></span>
+        <span class="text-[9px] font-bold text-slate-400">LIVE</span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div id="app-content" class="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-8 custom-scrollbar relative"></div>
+
+    <!-- Loader -->
+    <div id="global-loader" class="absolute inset-0 bg-slate-50/70 backdrop-blur-[2px] z-40 flex items-center justify-center hidden">
+      <div class="bg-white rounded-2xl shadow-xl border border-slate-100 px-10 py-7 flex flex-col items-center">
+        <div class="relative w-16 h-16">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" stroke="#E3ECF4" stroke-width="6" fill="none"></circle>
+            <circle id="loader-ring" cx="40" cy="40" r="34" stroke="#0E7FA0" stroke-width="6" fill="none"
+                    stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+                    style="transition: stroke-dashoffset .25s ease;"></circle>
+          </svg>
+          <span id="loader-pct" class="absolute inset-0 flex items-center justify-center text-sm font-black text-[#0B4F6E]">0%</span>
+        </div>
+        <p id="loader-text" class="mt-3 text-[11px] font-bold text-slate-500 uppercase tracking-widest">Loading...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE TEMPLATES                                                            -->
+  <!-- ========================================================================= -->
+
+  <!-- 1. DASHBOARD -->
+  <template id="tpl-overview">
+    <div class="fade-in space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="dashboard-metrics">
+        <div class="col-span-full text-xs text-slate-400 animate-pulse">Loading dashboard...</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
+          <div class="flex justify-between items-center mb-4 cursor-pointer group" onclick="handlePillarClick('recruitment')">
+            <h3 class="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Recruitment Pipeline</h3>
+            <span class="text-[10px] font-bold text-slate-400 group-hover:text-indigo-600 transition-colors uppercase tracking-wider">View Process →</span>
+          </div>
+          <div id="dash-funnel" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="text-xs text-slate-400 animate-pulse">Loading...</div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div class="flex justify-between items-center mb-4 cursor-pointer group" onclick="navigate('pre_screening')">
+            <h3 class="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Application Sources</h3>
+            <span class="text-[10px] font-bold text-slate-400 group-hover:text-indigo-600 transition-colors uppercase tracking-wider">View Pool →</span>
+          </div>
+          <div class="relative h-56 w-full flex justify-center">
+            <canvas id="chartSource"></canvas>
+            <div id="dash-source-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-2xl mb-1">📭</span>
+              <p class="text-xs font-semibold text-slate-400">No new applications in pool</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex justify-between items-center mb-4 cursor-pointer group" onclick="navigate('calling')">
+          <div>
+            <h3 class="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Calling Summary</h3>
+            <p id="dash-call-month" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">This Month</p>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400 group-hover:text-indigo-600 transition-colors uppercase tracking-wider">Open Calling →</span>
+        </div>
+        <div id="dash-call-summary" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="text-xs text-slate-400 animate-pulse">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- 2. JOB CREATION -->
+  <template id="tpl-job-creation">
+    <div class="fade-in space-y-6">
+      <div id="jc-metrics-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:flex-wrap justify-between items-stretch sm:items-center gap-3 sm:gap-4">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto">
+          <input type="text" id="jc-search" oninput="applyJobCreationFilters()" placeholder="Search position or Req No..." class="pl-4 pr-4 py-2 border border-slate-200 rounded-lg text-sm w-full sm:w-64 outline-none focus:ring-2 focus:ring-indigo-500/20">
+          <select id="jc-dept-filter" onchange="applyJobCreationFilters()" class="px-4 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 font-medium text-slate-600 outline-none w-full sm:w-auto">
+            <option value="All">All Departments</option>
+          </select>
+        </div>
+        <button id="btn-create-req" onclick="openCreateJobModal()" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-indigo-700 shadow-lg flex items-center justify-center gap-2 transition active:scale-95 w-full sm:w-auto">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          Create Job
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto custom-table-scroll -mx-px">
+          <table class="w-full min-w-[900px] text-left border-collapse bg-white">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap" onclick="sortJobs('SNo')">Req No</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider" onclick="sortJobs('Title')">Position</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider" onclick="sortJobs('ProfileType')">Profile Type</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider" onclick="sortJobs('Responsible')">Requested By</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider" onclick="sortJobs('Department')">Department</th>
+                <th class="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-center">Exp</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-center" onclick="sortJobs('Vacancies')">Vacancy</th>
+                <th class="sortable px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-center" onclick="sortJobs('Status')">Status</th>
+                <th class="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jc-table-body" class="text-sm divide-y divide-slate-100">
+              <tr><td colspan="9" class="p-10 text-center text-xs font-bold text-slate-400 animate-pulse">Loading requisitions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="jc-pagination" class="px-4 md:px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- 3. JD POST PORTAL -->
+  <template id="tpl-job-portal">
+    <div class="fade-in space-y-6">
+      <div class="flex justify-end">
+        <button onclick="handleJDRefresh()" id="jd-refresh-btn" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-indigo-600 rounded-xl hover:bg-indigo-50 transition-all shadow-sm text-xs font-black uppercase tracking-widest">
+          <svg id="jd-refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Refresh Data
+        </button>
+      </div>
+      <div id="jp-metrics-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto custom-table-scroll">
+          <table class="w-full min-w-[1120px] text-left border-collapse bg-white">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="sortable px-6 py-4 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap" onclick="sortJobs('SNo')">Request No</th>
+                <th class="sortable px-6 py-4 text-[11px] font-bold uppercase tracking-wider" onclick="sortJobs('Title')">Job Title</th>
+                <th class="sortable px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-center" onclick="sortJobs('Vacancies')">Vacancy</th>
+                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-wider">Platform Status</th>
+                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-wider">Remarks</th>
+                <th class="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-center">JD</th>
+                <th class="px-4 py-4 text-[11px] font-bold uppercase tracking-wider">Form Link</th>
+                <th class="px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-center">Applications</th>
+                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="jp-table-body" class="text-sm divide-y divide-slate-100">
+              <tr><td colspan="9" class="p-10 text-center text-xs font-bold text-slate-400 animate-pulse">Loading requisitions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="jp-pagination" class="px-4 md:px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- 4. SCREENING -->
+  <template id="tpl-pipeline">
+    <div class="fade-in h-full flex flex-col">
+      <div class="flex justify-between items-center mb-6 gap-3 flex-wrap">
+        <div>
+          <h3 class="font-bold text-slate-800 text-lg" id="pipeline-title">Candidate Screening</h3>
+          <p class="text-sm text-slate-500" id="pipeline-desc">Review new applications and move them forward.</p>
+        </div>
+        <button id="btn-add-candidate" onclick="openManualLeadModal()"
+          class="bg-white text-indigo-600 border border-indigo-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-50 shadow-sm transition">
+          + Add Candidate Details
+        </button>
+      </div>
+      <div class="pb-10" id="pipeline-grid"></div>
+    </div>
+  </template>
+
+  <!-- ========================================================================= -->
+  <!-- POP-UPS                                                                   -->
+  <!-- ========================================================================= -->
+
+  <!-- Create / Edit Job -->
+  <div id="job-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[80] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 md:px-8 py-4 md:py-5 bg-gradient-to-r from-indigo-600 to-indigo-800 flex justify-between items-center flex-shrink-0">
+        <div>
+          <input type="hidden" id="edit-job-id" value="">
+          <h3 id="job-modal-title" class="font-black text-white text-xl tracking-tight">Create New Requisition</h3>
+          <p class="text-indigo-100 text-xs mt-1 font-medium">Fill in the details to open a new position</p>
+        </div>
+        <button onclick="closeModal('job-modal')" class="bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="form-job" onsubmit="submitJob(event)" class="p-4 md:p-8 space-y-4 md:space-y-6 flex-1 overflow-y-auto custom-scrollbar bg-slate-50/30">
+
+        <!-- Requisition info -->
+        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-slate-700">Requisition Info</h4>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-100 rounded-full pl-1 pr-4 py-1">
+              <span id="job-requester-avatar" class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-black flex items-center justify-center">U</span>
+              <div class="leading-tight">
+                <p class="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">Requested By</p>
+                <input type="text" id="job-requested-by" readonly tabindex="-1" class="bg-transparent text-xs font-black text-indigo-700 outline-none w-40 cursor-default p-0 border-0">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Designation / Title <span class="text-red-500">*</span></label>
+            <select id="job-title" required class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all appearance-none cursor-pointer">
+              <option value="">-- Loading Titles --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Department <span class="text-red-500">*</span></label>
+              <select id="job-dept" required onchange="fillReqSubDepartments(this.value, '')" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all appearance-none cursor-pointer">
+                <option value="">Select Department</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Sub-Department</label>
+              <select id="job-subdept" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all appearance-none cursor-pointer">
+                <option value="">Select Department first</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vacancy details -->
+        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center gap-2 text-indigo-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-700">Vacancy Details</h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Vacancy Type <span class="text-red-500">*</span></label>
+              <select id="job-vac-type" required onchange="toggleJobReplacement()" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-semibold">
+                <option value="New Vacancy">New Vacancy</option>
+                <option value="Replacement">Replacement</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">No. of Vacancies <span class="text-red-500">*</span></label>
+              <input type="number" id="job-vacancies" min="1" value="1" required class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-bold">
+            </div>
+            <div class="hidden">
+              <select id="job-vac-approved"><option value="Pending">Pending</option><option value="Yes">Yes</option><option value="No">No</option></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Urgency Level</label>
+              <select id="job-urgency" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-semibold">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Immediate">🚨 Immediate</option>
+              </select>
+            </div>
+          </div>
+          <div id="job-replacement-box" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50/70 border border-amber-100 rounded-xl p-4">
+            <div>
+              <label class="block text-[10px] font-bold text-amber-700 uppercase mb-1 ml-1">Replacement Of (Employee Name) <span class="text-red-500">*</span></label>
+              <input type="text" id="job-repl-name" placeholder="Name of person being replaced" class="w-full bg-white border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-700 uppercase mb-1 ml-1">Their Designation</label>
+              <input type="text" id="job-repl-desig" placeholder="e.g. Machine Operator" class="w-full bg-white border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all">
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate requirements -->
+        <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center gap-2 text-indigo-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-700">Candidate Requirements</h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Profile Type</label>
+              <select id="job-profile" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                <option selected>Full Time</option><option>Part Time</option><option>Internship</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Experience Required</label>
+              <input type="text" id="job-exp" placeholder="e.g. 3-5 Years" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Budget (LPA)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-3 text-slate-400 text-sm font-bold">₹</span>
+                <input type="text" id="job-ctc" placeholder="0.00" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 pl-7 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Preferred Gender</label>
+              <select id="job-gender" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+                <option>Any</option><option>Male</option><option>Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Qualification</label>
+              <select id="job-qual" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer">
+                <option value="">Select Qualification</option>
+              </select>
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Work Location</label>
+              <select id="job-loc" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer">
+                <option value="">Select Work Location</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills & JD -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center gap-2 mb-2 text-indigo-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-700">Skills &amp; JD</h4>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Essential Skills (comma separated)</label>
+            <textarea id="job-spec" rows="2" placeholder="e.g. Machine operation, Quality checks, Packing" class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Requisition Remarks</label>
+            <input type="text" id="job-remarks" placeholder="Internal notes or additional context..." class="w-full bg-slate-50 border-slate-200 rounded-xl p-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all">
+          </div>
+          <div class="pt-2">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 ml-1">Upload JD (PDF)</label>
+            <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-200 border-dashed rounded-2xl cursor-pointer bg-slate-50 hover:bg-slate-100 hover:border-indigo-400 transition-all">
+              <svg class="w-6 h-6 mb-2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+              <p id="jd-file-label" class="text-xs text-slate-500 font-medium">Click to upload JD <span class="font-bold text-indigo-600">(PDF only)</span></p>
+              <input type="file" id="job-jd-file" accept="application/pdf" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-6 flex justify-end items-center gap-4 border-t border-slate-100">
+          <button type="button" onclick="closeModal('job-modal')" class="px-6 py-2.5 text-sm font-bold text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all uppercase tracking-widest">Cancel</button>
+          <button type="submit" id="btn-save-job" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-3 rounded-xl text-sm font-black shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2 uppercase tracking-widest">
+            Submit Requisition
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Job details (view) -->
+  <div id="job-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b flex justify-between items-center bg-slate-50">
+        <div>
+          <h3 class="font-bold text-slate-800 text-xl" id="modal-jd-title">Job Title</h3>
+          <p class="text-sm text-slate-500 font-mono" id="modal-jd-sno">Request #</p>
+        </div>
+        <button onclick="closeModal('job-details-modal')" class="text-slate-400 hover:text-slate-600 bg-white p-1.5 rounded-full shadow-sm border"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="p-6 space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100"><p class="text-[10px] text-indigo-500 font-bold uppercase tracking-wider mb-1">Urgency</p><p class="text-sm font-black text-indigo-900" id="modal-jd-date">--</p></div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Department</p><p class="text-sm font-bold text-slate-800" id="modal-jd-dept">--</p></div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Experience</p><p class="text-sm font-bold text-slate-800" id="modal-jd-exp">--</p></div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Profile Type</p><p class="text-sm font-bold text-slate-800" id="modal-jd-profile">--</p></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Live Platforms</h4>
+          <div class="flex flex-wrap gap-2" id="modal-jd-portals-container"></div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Job Specifications</h4>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700 h-40 overflow-y-auto custom-scrollbar whitespace-pre-wrap leading-relaxed" id="modal-jd-spec"></div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t flex justify-between items-center">
+        <div id="modal-jd-link-container"></div>
+        <button onclick="closeModal('job-details-modal')" class="px-5 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 shadow-sm transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screening decision (assign job + Shortlist / Pipeline / Reject) -->
+  <div id="link-job-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-indigo-600 flex justify-between items-center text-white">
+        <h3 class="font-bold text-lg">Screening Decision</h3>
+        <button onclick="closeModal('link-job-modal')" class="hover:bg-white/20 rounded-full p-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-1">Candidate Name</p>
+          <p id="link-cand-name" class="font-black text-slate-800 text-xl tracking-tight">---</p>
+        </div>
+        <div>
+          <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Assign to Request No</label>
+          <select id="link-job-select" onchange="updateJobPreview()" class="w-full border-slate-200 rounded-2xl p-4 border outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-slate-50 font-bold text-slate-700 transition-all appearance-none cursor-pointer">
+            <option value="">Loading Jobs...</option>
+          </select>
+        </div>
+        <div id="job-preview" class="bg-indigo-50/50 border border-indigo-100 p-4 rounded-2xl hidden mb-2">
+          <div class="grid grid-cols-2 gap-4">
+            <div><p class="text-[10px] text-indigo-600 font-bold uppercase tracking-tighter">Position</p><p id="preview-title" class="text-sm font-black text-slate-800 leading-tight">---</p></div>
+            <div><p class="text-[10px] text-indigo-600 font-bold uppercase tracking-tighter">Department</p><p id="preview-dept" class="text-sm font-black text-slate-800">---</p></div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Screening Remarks (Optional)</label>
+          <textarea id="link-job-remarks" rows="2" class="w-full border-slate-200 rounded-2xl p-4 border outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-slate-50 text-sm text-slate-700 transition-all resize-none" placeholder="Add remarks for this decision..."></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-5 bg-slate-50 border-t flex justify-between gap-4">
+        <button onclick="submitPreScreeningDecision('Rejected')" id="btn-reject-link" class="w-full bg-rose-100 text-rose-700 px-4 py-3 rounded-xl text-sm font-black hover:bg-rose-200 transition-all uppercase tracking-widest">Reject</button>
+        <button onclick="submitPreScreeningDecision('Pipeline')" id="btn-pipeline-link" class="w-full bg-amber-100 text-amber-700 px-4 py-3 rounded-xl text-xs font-black hover:bg-amber-200 transition-all uppercase tracking-widest">Pipeline</button>
+        <button onclick="submitPreScreeningDecision('Shortlisted')" id="btn-submit-link" class="w-full bg-indigo-600 text-white px-4 py-3 rounded-xl text-sm font-black shadow-lg hover:bg-indigo-700 transition-all uppercase tracking-widest">Shortlist</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Candidate profile (content is filled in by the script) -->
+  <div id="candidate-view-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[80] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border border-slate-200"></div>
+  </div>
+
+  <!-- Portal postings -->
+  <div id="posting-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b flex justify-between items-center bg-slate-50">
+        <div>
+          <h3 class="font-bold text-slate-800 text-lg">Update Portal Postings</h3>
+          <p class="text-xs text-slate-500 font-mono" id="post-modal-id">REQ</p>
+        </div>
+        <button onclick="closeModal('posting-modal')" class="text-slate-400 hover:text-slate-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+      </div>
+      <div class="p-6 space-y-5">
+        <p class="text-sm text-slate-600 font-medium">Select platforms where this job is live:</p>
+        <div class="space-y-3">
+          <label class="flex items-center justify-between p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"><span class="font-bold text-slate-700">🌐 Website</span><input type="checkbox" id="chk-website" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"></label>
+          <label class="flex items-center justify-between p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"><span class="font-bold text-slate-700">in LinkedIn</span><input type="checkbox" id="chk-linkedin" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"></label>
+          <label class="flex items-center justify-between p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"><span class="font-bold text-slate-700">N Naukri</span><input type="checkbox" id="chk-naukri" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"></label>
+          <label class="flex items-center justify-between p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"><span class="font-bold text-slate-700">I Indeed</span><input type="checkbox" id="chk-indeed" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"></label>
+          <label class="flex items-center justify-between p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"><span class="font-bold text-slate-700">S Shine</span><input type="checkbox" id="chk-shine" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500"></label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Posting Remarks</label>
+          <textarea id="post-remarks" rows="2" class="w-full border-slate-300 rounded-lg p-2.5 border outline-none text-sm resize-none" placeholder="Add notes..."></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t flex justify-end gap-3">
+        <button onclick="closeModal('posting-modal')" class="px-4 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">Cancel</button>
+        <button id="btn-save-posting" onclick="savePostingStatus()" class="px-6 py-2 text-sm font-bold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-md transition">Update Postings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit candidate -->
+  <div id="manual-lead-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 border-b flex justify-between items-center bg-slate-50 flex-shrink-0">
+        <h3 id="manual-lead-modal-title" class="font-bold text-slate-800 text-lg">Add Candidate</h3>
+        <button onclick="closeModal('manual-lead-modal')" class="text-slate-400 hover:text-slate-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+      </div>
+
+      <form id="form-detailed-lead" onsubmit="submitDetailedLead(event)" class="p-5 md:p-6 overflow-y-auto custom-scrollbar">
+        <input type="hidden" id="dl-edit-row-id" value="">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-3" id="dl-req-container">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Job Requisition (Request No) *</label>
+            <select id="dl-request-no" required onchange="updateDlJobPreview()" class="w-full border-slate-300 rounded-2xl p-4 border text-sm outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white transition-all appearance-none cursor-pointer">
+              <option value="">Loading Jobs...</option>
+            </select>
+          </div>
+          <div id="dl-job-preview" class="md:col-span-3 bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl hidden">
+            <div class="grid grid-cols-2 gap-4">
+              <div><p class="text-[10px] text-indigo-600 font-bold uppercase">Selected Position</p><p id="dl-preview-title" class="text-sm font-black text-slate-800">---</p></div>
+              <div><p class="text-[10px] text-indigo-600 font-bold uppercase">Department</p><p id="dl-preview-dept" class="text-sm font-black text-slate-800">---</p></div>
+            </div>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Candidate Name (as per Aadhaar) *</label>
+            <input type="text" id="dl-name" required class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Email *</label>
+            <input type="email" id="dl-email" required class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contact Number *</label>
+            <input type="tel" id="dl-phone" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Source</label>
+            <select id="dl-source" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none bg-white"><option value="">Loading...</option></select>
+          </div>
+          <div id="dl-referral-fields" class="md:col-span-3 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+              <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Referrer Name</label><input type="text" id="dl-referrer-name" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none bg-white"></div>
+              <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Referrer Email</label><input type="email" id="dl-referrer-email" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none bg-white"></div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Current Address *</label>
+            <input type="text" id="dl-loc" required class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Age *</label>
+            <input type="number" id="dl-age" required min="16" max="75" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Qualification *</label>
+            <select id="dl-qual" required class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none bg-white"><option value="">Loading...</option></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Department</label>
+            <input type="text" id="dl-dept" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Designation</label>
+            <input type="text" id="dl-desig" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Fresher or Experienced? *</label>
+            <select id="dl-exp-type" required onchange="toggleDlExperienceFields()" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none bg-white">
+              <option value="">-- Select --</option><option value="Fresher">Fresher</option><option value="Employed">Employed</option><option value="Unemployed">Unemployed</option>
+            </select>
+          </div>
+          <div id="dl-exp-fields" class="md:col-span-3 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-100">
+              <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Total Experience (Yrs)</label><input type="text" id="dl-exp" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none"></div>
+              <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Notice Period (Days)</label><input type="text" id="dl-notice" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none"></div>
+              <div><label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Current / Last CTC (LPA)</label><input type="text" id="dl-cctc" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none"></div>
+            </div>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Expected CTC (LPA) *</label>
+            <input type="text" id="dl-ectc" required class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Created Date</label>
+            <input type="date" id="dl-date" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none text-slate-600">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Resume (PDF / DOC) · max 2 MB</label>
+            <input type="file" id="dl-resume-file" accept=".pdf,.doc,.docx" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Screening Remarks (Optional)</label>
+            <textarea id="dl-screening-remarks" rows="2" class="w-full border-slate-300 rounded-lg p-2.5 border text-sm outline-none resize-none" placeholder="Add remarks..."></textarea>
+          </div>
+        </div>
+        <div class="pt-5 flex justify-end gap-3 border-t mt-5">
+          <button type="button" onclick="closeModal('manual-lead-modal')" class="px-4 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Cancel</button>
+          <button type="submit" id="btn-dl-save" class="px-8 py-2 text-sm font-bold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-md">Save Candidate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT                                                                    -->
+  <!-- ========================================================================= -->
+  <script>
+    // ---------- GLOBAL STATE ----------
+    let currentUser = null;
+    let currentRoute = 'overview';
+    let currentStageFilter = null;
+    let charts = {};
+    let globalJobsList = [];
+    let currentPreScreeningData = [];
+    let lastViewedCandidate = null;
+    let currentLinkCandidate = null;
+    let allActiveJobs = [];
+    let jobsCurrentPage = 1;
+    const jobsRowsPerPage = 10;
+    let filteredJobsData = [];
+    let sortCol = 'SNo';
+    let sortDir = 'desc';
+    let isNavigating = false;
+    let preScreeningCurrentPage = 1;
+    let preScreeningRowsPerPage = 10;
+    let preScreeningSortConfig = { key: 'Lead_ID', direction: 'desc' };
+    let activeLeadsCache = [];
+    let pipelineLeadsCache = [];
+    let currentViewType = 'Active';
+    let cachedJobs = null;
+    let currentPlatformFilter = 'All';
+    let currentDashboardFilter = 'All';
+    let memorySessionAuth = null;          // session kept in memory too (needed inside the hub frame)
+
+    const BRAND_LOGO = 'https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png';
+
+    Chart.register(ChartDataLabels);
+
+    // ---------- LOADER (with percentage) ----------
+    let loaderCount = 0, loaderPct = 0, loaderTimer = null, loaderHideTimer = null, loaderSafety = null, loaderShowTimer = null;
+
+    function renderLoaderPct(p) {
+      loaderPct = Math.min(100, Math.max(0, p));
+      const v = Math.round(loaderPct);
+      const ring = document.getElementById('loader-ring');
+      const txt = document.getElementById('loader-pct');
+      if (ring) ring.style.strokeDashoffset = String(213.6 * (1 - v / 100));
+      if (txt) txt.innerText = v + '%';
+    }
+    function setLoaderProgress(p) { if (loaderCount > 0 && p > loaderPct) renderLoaderPct(Math.min(p, 95)); }
+
+    function showLoader(text) {
+      const el = document.getElementById('global-loader');
+      if (!el) return;
+      const t = document.getElementById('loader-text');
+      if (t) t.innerText = text || 'Loading...';
+      loaderCount++;
+      if (loaderCount === 1) {
+        clearTimeout(loaderHideTimer);
+        renderLoaderPct(5);
+        clearTimeout(loaderShowTimer);
+        loaderShowTimer = setTimeout(function () { if (loaderCount > 0) el.classList.remove('hidden'); }, 1000);   // short jobs: no loader flash
+        clearInterval(loaderTimer);
+        loaderTimer = setInterval(function () {
+          if (loaderPct < 90) renderLoaderPct(loaderPct + Math.max(0.5, (90 - loaderPct) * 0.08));
+        }, 200);
+        clearTimeout(loaderSafety);
+        loaderSafety = setTimeout(function () { loaderCount = 1; hideLoader(); }, 60000);
+      }
+    }
+
+    function hideLoader() {
+      loaderCount = Math.max(0, loaderCount - 1);
+      if (loaderCount > 0) return;
+      clearInterval(loaderTimer);
+      clearTimeout(loaderSafety);
+      clearTimeout(loaderShowTimer);
+      renderLoaderPct(100);
+      clearTimeout(loaderHideTimer);
+      loaderHideTimer = setTimeout(function () {
+        if (loaderCount === 0) {
+          const el = document.getElementById('global-loader');
+          if (el) el.classList.add('hidden');
+          renderLoaderPct(0);
+        }
+      }, 300);
+    }
+
+    // ---------- SMALL HELPERS ----------
+    /** Highlight a required field + message under it + toast */
+    function fieldError(id, msg) {
+      toast(msg, 'error');
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('field-error');
+      let hint = el.parentElement.querySelector('.field-error-msg');
+      if (!hint) {
+        hint = document.createElement('p');
+        hint.className = 'field-error-msg';
+        el.insertAdjacentElement('afterend', hint);
+      }
+      hint.textContent = '⚠ ' + msg;
+      el.focus();
+      const clear = function () {
+        el.classList.remove('field-error');
+        if (hint && hint.parentElement) hint.remove();
+        el.removeEventListener('input', clear);
+        el.removeEventListener('change', clear);
+      };
+      el.addEventListener('input', clear);
+      el.addEventListener('change', clear);
+      setTimeout(clear, 8000);
+    }
+
+    function toast(msg, type = 'success') {
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      const colors = type === 'error' ? 'bg-red-500 text-white' : 'bg-indigo-600 text-white';
+      const icon = type === 'error' ? '⚠️' : '✅';
+      const html = `<div id="toast-${id}" class="fade-in ${colors} px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[250px]"><span class="text-lg">${icon}</span><p class="font-medium text-sm">${msg}</p></div>`;
+      document.getElementById('toast-container').insertAdjacentHTML('beforeend', html);
+      setTimeout(() => {
+        const t = document.getElementById(`toast-${id}`);
+        if (t) { t.style.opacity = 0; setTimeout(() => t.remove(), 300); }
+      }, 3000);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Older step files may still call these — kept as no-ops (there is no sidebar any more)
+    window.openSidebar = function () {};
+    window.closeSidebar = function () {};
+    window.applySidebarCollapse = function () {};
+    window.restoreSidebarCollapse = function () {};
+    window.buildPillarDrawer = function () {};
+    window.updateNavbarActive = function () {};
+
+    // ---------- REQUISITION FORM: requester / department / sub-department / replacement ----------
+    let reqDeptCache = [];
+
+    function setJobRequester(name) {
+      const n = name || (currentUser && currentUser.name) || '';
+      const inp = document.getElementById('job-requested-by');
+      if (inp) inp.value = n;
+      const av = document.getElementById('job-requester-avatar');
+      if (av) av.innerText = (n || 'U').charAt(0).toUpperCase();
+    }
+
+    async function loadReqDepartments(selectedDept, selectedSub) {
+      const dSel = document.getElementById('job-dept');
+      if (!dSel) return;
+      if (!reqDeptCache || reqDeptCache.length === 0) {
+        dSel.innerHTML = '<option value="">⏳ Loading...</option>';
+        try { reqDeptCache = (await apiCall('getRequisitionDepartments', { silent: true })) || []; }
+        catch (e) { reqDeptCache = []; }
+      }
+      const sel = String(selectedDept || '').trim();
+      let found = (sel === 'All Departments');
+      let html = '<option value="">Select Department</option>' +
+                 '<option value="All Departments"' + (sel === 'All Departments' ? ' selected' : '') + '>All Departments</option>';
+      reqDeptCache.forEach(d => {
+        const deptName = (typeof d === 'object' && d !== null) ? d.department : String(d).trim();
+        if (!deptName || deptName === 'undefined') return;
+        const isSel = (deptName === sel);
+        if (isSel) found = true;
+        html += `<option value="${deptName}" ${isSel ? 'selected' : ''}>${deptName}</option>`;
+      });
+      if (sel && !found) html += `<option value="${sel}" selected>${sel}</option>`;
+      dSel.innerHTML = html;
+      fillReqSubDepartments(sel, selectedSub);
+    }
+
+    function fillReqSubDepartments(dept, selectedSub) {
+      const sSel = document.getElementById('job-subdept');
+      if (!sSel) return;
+      if (!dept) { sSel.innerHTML = '<option value="">Select Department first</option>'; return; }
+      if (dept === 'All Departments') { sSel.innerHTML = '<option value="All Sub-Departments" selected>All Sub-Departments</option>'; return; }
+
+      const deptObj = reqDeptCache.find(x => ((typeof x === 'object' && x !== null) ? x.department : String(x).trim()) === String(dept).trim());
+      const subs = (deptObj && typeof deptObj === 'object' && deptObj.subs) ? deptObj.subs : [];
+      const sel = String(selectedSub || '').trim();
+      let found = (sel === 'All Sub-Departments');
+      let html = `<option value="">${subs.length ? 'Select Sub-Department' : 'No Sub-Department'}</option>` +
+        (subs.length ? `<option value="All Sub-Departments" ${sel === 'All Sub-Departments' ? 'selected' : ''}>All Sub-Departments</option>` : '');
+      subs.forEach(s => {
+        const isSel = String(s).trim() === sel;
+        if (isSel) found = true;
+        html += `<option value="${s}" ${isSel ? 'selected' : ''}>${s}</option>`;
+      });
+      if (sel && !found) html += `<option value="${sel}" selected>${sel}</option>`;
+      sSel.innerHTML = html;
+    }
+
+    /** Qualification + Work Location ('Dropdowns' sheet) */
+    async function loadMasterDropdowns(selQual, selLoc) {
+      let dd = {};
+      try { dd = (await apiCall('getMasterDropdowns', { silent: true })) || {}; } catch (e) { dd = {}; }
+      fillMasterSelect('job-qual', dd.qualifications || [], selQual, 'Select Qualification');
+      fillMasterSelect('job-loc', dd.locations || [], selLoc, 'Select Work Location');
+    }
+
+    function fillMasterSelect(id, list, selected, placeholder) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const sel = String(selected || '').trim();
+      let found = false;
+      let html = '<option value="">' + placeholder + '</option>';
+      list.forEach(function (v) {
+        const isSel = v === sel;
+        if (isSel) found = true;
+        html += '<option value="' + v + '"' + (isSel ? ' selected' : '') + '>' + v + '</option>';
+      });
+      if (sel && !found) html += '<option value="' + sel + '" selected>' + sel + '</option>';
+      el.innerHTML = html;
+    }
+
+    async function loadCandidateQualDropdown(selected) {
+      let dd = {};
+      try { dd = (await apiCall('getMasterDropdowns', { silent: true })) || {}; } catch (e) { dd = {}; }
+      fillMasterSelect('dl-qual', dd.qualifications || [], selected, 'Select Qualification');
+    }
+
+    function toggleJobReplacement() {
+      const isRepl = document.getElementById('job-vac-type').value === 'Replacement';
+      document.getElementById('job-replacement-box').classList.toggle('hidden', !isRepl);
+      const nameEl = document.getElementById('job-repl-name');
+      nameEl.required = isRepl;
+      if (!isRepl) {
+        nameEl.value = '';
+        document.getElementById('job-repl-desig').value = '';
+      }
+    }
+
+    function setJdFileLabel(html) {
+      const lbl = document.getElementById('jd-file-label');
+      if (lbl) lbl.innerHTML = html;
+    }
+
+    function openCreateJobModal() {
+      document.getElementById('edit-job-id').value = '';
+      document.getElementById('form-job').reset();
+      document.getElementById('job-modal-title').innerText = 'Create New Requisition';
+      document.getElementById('btn-save-job').innerHTML = `Submit Requisition
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>`;
+      setJdFileLabel('Click to upload JD <span class="font-bold text-indigo-600">(PDF only)</span>');
+      setJobRequester();
+      loadReqDepartments('', '');
+      loadMasterDropdowns('', '');
+      toggleJobReplacement();
+      openModal('job-modal');
+    }
+
+    // ---------- SERVER CALLS: read cache + in-flight de-duplication ----------
+    const API_READ_FNS = new Set([
+      'getDashboardStats', 'getDashboardUserList', 'getDailyThought', 'getSpreadsheetUrl',
+      'getJobs', 'getActiveJobsForDropdown', 'getActiveRequestNumbers', 'getJobPostingLinks',
+      'getDesignations', 'getRequisitionDepartments', 'getDropdownSources',
+      'getCandidatesByPlatform', 'getPipelineCandidates', 'getCandidateTechnicalAnswers',
+      'getLeads', 'getCallingQuestions', 'getCallHistory', 'getDailyCallStats',
+      'getHRInterviewLeads', 'getDailyHRStats', 'getHRInterviewCalendarEvents',
+      'getCEOInterviewLeads', 'getDailyCEOStats', 'getCEOInterviewCalendarEvents',
+      'getFinalInterviewLeads', 'getDailyFinalStats', 'getFinalInterviewCalendarEvents',
+      'getFinalDecisionLeads', 'getDailyDecisionStats',
+      'getOnboardingLeads', 'getDailyOnboardingStats',
+      'getApplicantCountsByRequest', 'getApplicationsByRequest', 'getMasterDropdowns',
+      'getOnboardingDetail', 'getVenueAddresses'
+    ]);
+    const API_CACHE_TTL = 5 * 60 * 1000;        // read results kept 5 min (any save clears them at once)
+    const apiCache = new Map();
+    const apiInflight = new Map();
+
+    function apiCacheClear() { apiCache.clear(); psReqMap = null; }
+
+    function apiCall(functionName, ...args) {
+      if (!API_READ_FNS.has(functionName)) {
+        // write / action: clear the read cache after success so the next screen is fresh
+        return apiCallRaw(functionName, ...args).then(function (d) { apiCacheClear(); return d; });
+      }
+      const key = functionName + '|' + JSON.stringify(args);
+      const hit = apiCache.get(key);
+      if (hit && (Date.now() - hit.t) < API_CACHE_TTL) return Promise.resolve(hit.data);
+      if (apiInflight.has(key)) return apiInflight.get(key);
+      const p = apiCallRaw(functionName, ...args)
+        .then(function (d) { apiCache.set(key, { t: Date.now(), data: d }); return d; })
+        .finally(function () { apiInflight.delete(key); });
+      apiInflight.set(key, p);
+      return p;
+    }
+
+    function getSession() {
+      let s = null;
+      try { s = localStorage.getItem('sessionAuth'); } catch (e) {}
+      return s ? JSON.parse(s) : memorySessionAuth;
+    }
+
+    function saveSession(sess) {
+      memorySessionAuth = sess;
+      try { localStorage.setItem('sessionAuth', JSON.stringify(sess)); } catch (e) {}
+    }
+
+    function clearSession() {
+      memorySessionAuth = null;
+      try { localStorage.removeItem('sessionAuth'); } catch (e) {}
+    }
+
+    function apiCallRaw(functionName, ...args) {
+      let silent = false;
+      if (args.length && args[args.length - 1] && typeof args[args.length - 1] === 'object' && args[args.length - 1].silent === true) {
+        silent = true;
+        args = args.slice(0, -1);
+      }
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(res => {
+            if (!res) { reject('Server returned nothing'); return; }
+            if (res.code === 401) {                       // session ended or not valid -> login screen
+              clearSession();
+              showAuthErrorModal();
+              reject('Session expired');
+              return;
+            }
+            if (res.success) resolve(res.data);
+            else { if (!silent) toast(res.message || 'Error', 'error'); reject(res.message); }
+          })
+          .withFailureHandler(err => {
+            console.error('Server error:', err);
+            if (!silent) toast('Server Error: ' + (err && err.message ? err.message : err), 'error');
+            reject(err);
+          });
+
+        if (typeof runner[functionName] === 'function') runner[functionName](getSession(), ...args);
+        else { console.error('Function ' + functionName + ' was not found in Code.gs'); reject('Function ' + functionName + ' not found'); }
+      });
+    }
+
+    // ---------- START: hub link (later) or own login ----------
+    async function startDashboard(user) {
+      currentUser = user;
+      document.getElementById('user-name').innerText = user.name;
+      document.getElementById('user-role').innerText = user.role;
+      if (user.role !== 'Admin') currentDashboardFilter = user.name;
+      populateDesignations();                    // in the background — the page does not wait for it
+      setTimeout(prefetchData, 400);
+    }
+
+    /** Loads the main lists in the background once, so every tab opens with data already in hand. */
+    function prefetchData() {
+      const quiet = p => p.catch(() => {});
+      quiet(apiCall('getActiveJobsForDropdown').then(d => { cachedJobs = d; }));
+      quiet(apiCall('getJobs', currentDashboardFilter));
+      quiet(apiCall('getCandidatesByPlatform', 'All'));
+      quiet(apiCall('getPipelineCandidates', currentDashboardFilter));
+      quiet(apiCall('getMasterDropdowns', { silent: true }));
+      quiet(apiCall('getRequisitionDepartments', { silent: true }).then(d => { reqDeptCache = d || []; }));
+    }
+
+    window.onload = () => {
+      showLoader();
+      google.script.url.getLocation(async function (location) {
+        try {
+          const params = location.parameter || {};
+
+          // 1. NAVABHARATH CENTRAL HUB (used once HRMS is added to the hub)
+          if (params.loginEmail) {
+            google.script.run
+              .withSuccessHandler(async function (res) {
+                if (!res || !res.success) { window.__ssoError = res && res.message; return showAuthErrorModal(); }
+                saveSession({ user: res.user, exp: res.exp, sig: res.sig });
+                document.body.classList.add('in-portal');
+                await startDashboard(res.user);
+                hideLoader();
+                navigate('overview');
+              })
+              .withFailureHandler(function (err) { console.error('Hub SSO error:', err); showAuthErrorModal(); })
+              .verifyHubSso(params);
+            return;
+          }
+
+          // 2. OWN LOGIN (session saved in this browser)
+          const session = getSession();
+          if (!session || !session.sig || !session.exp || Date.now() > Number(session.exp)) {
+            clearSession();
+            showAuthErrorModal();
+            return;
+          }
+          memorySessionAuth = session;
+          await startDashboard(session.user);
+
+          let route = String(location.hash || 'overview').replace('#', '');
+          const validRoutes = ['overview', 'job_creation', 'jd_post_portal', 'pre_screening', 'calling', 'final_interview', 'ceo_interview', 'decision', 'onboarding'];
+          if (validRoutes.indexOf(route) === -1) route = 'overview';
+          hideLoader();
+          navigate(route);
+        } catch (e) {
+          console.error('Start error:', e);
+          clearSession();
+          showAuthErrorModal();
+        }
+      });
+    };
+
+    // ---------- LOGIN SCREEN ----------
+    function showAuthErrorModal() {
+      loaderCount = 1; hideLoader();
+      const header = document.querySelector('header');
+      if (header) header.style.display = 'none';
+
+      let ov = document.getElementById('spa-login-overlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'spa-login-overlay';
+        ov.className = 'fixed inset-0 bg-gradient-to-br from-[#0B4F6E] via-[#0B4F6E] to-[#062A40] z-[9999] flex items-center justify-center p-4 overflow-y-auto';
+        document.body.appendChild(ov);
+      }
+      ov.innerHTML = `
+        <div class="w-full max-w-sm fade-in flex flex-col items-center">
+          <div class="bg-white p-8 rounded-3xl shadow-2xl w-full border-t-4 border-[#36B1D0]">
+            <div class="text-center mb-7">
+              <img src="${BRAND_LOGO}" onerror="this.style.display='none'" class="mx-auto h-16 w-20 object-contain p-2 bg-white rounded-2xl shadow-md border border-slate-100" alt="VIBGYOR">
+              <p class="text-[#0B4F6E] text-sm font-black tracking-widest mt-3">VIBGYOR POLY ADDITIVES</p>
+              <p class="text-slate-500 text-[10px] uppercase tracking-widest mt-1">HRMS · Recruitment Login</p>
+            </div>
+            ${window.__ssoError ? '<div class="mb-4 p-3 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-100">' + window.__ssoError + '</div>' : ''}
+            <form id="spaLoginForm" onsubmit="handleSpaLogin(event)">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Email or User ID</label>
+                  <input type="text" id="spa-email" required autocomplete="email"
+                    class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all text-sm font-medium"
+                    placeholder="you@company.com">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Password</label>
+                  <div class="relative">
+                    <input type="password" id="spa-password" required autocomplete="current-password"
+                      class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all text-sm font-medium pr-12"
+                      placeholder="••••••••">
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-indigo-600 transition-colors" aria-label="Show password">
+                      <svg id="eye-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id="spa-error" class="hidden mt-4 p-3 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold border border-red-100"></div>
+              <button type="submit" id="spa-btn" class="w-full mt-7 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all uppercase text-xs tracking-widest">
+                Login to Dashboard
+              </button>
+            </form>
+          </div>
+
+          <div id="login-thought-box" class="mt-7 px-2 text-center w-full">
+            <div class="flex items-center justify-center gap-2 mb-2">
+              <div class="h-px flex-1 bg-white/15 rounded"></div>
+              <p id="login-greeting" class="text-[9px] font-black text-white/60 uppercase tracking-widest whitespace-pre-line">Thought of the Day</p>
+              <div class="h-px flex-1 bg-white/15 rounded"></div>
+            </div>
+            <p id="login-thought-text" class="text-white/85 text-sm font-medium italic leading-relaxed px-4 min-h-[40px] flex items-center justify-center">
+              <span class="animate-pulse text-white/40 text-xs">Loading today's thought...</span>
+            </p>
+            <p id="login-thought-author" class="text-white/50 text-[10px] font-black uppercase tracking-widest mt-2 hidden"></p>
+          </div>
+        </div>`;
+      setGreeting('login-greeting');
+      ov.classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          const textEl = document.getElementById('login-thought-text');
+          const authEl = document.getElementById('login-thought-author');
+          if (!textEl) return;
+          if (res && res.thought) {
+            textEl.innerText = '"' + res.thought + '"';
+            if (res.author && authEl) { authEl.innerText = '— ' + res.author; authEl.classList.remove('hidden'); }
+          } else {
+            textEl.innerText = '"Believe in yourself. Every expert was once a beginner."';
+          }
+        })
+        .withFailureHandler(function () {
+          const textEl = document.getElementById('login-thought-text');
+          if (textEl) textEl.innerText = '"Great things never come from comfort zones."';
+        })
+        .getPublicDailyThought();
+    }
+
+    function handleSpaLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('spa-btn');
+      const msg = document.getElementById('spa-error');
+      const email = document.getElementById('spa-email').value.trim();
+      const pass = document.getElementById('spa-password').value;
+
+      msg.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Signing in...</span>';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            saveSession({ user: res.user, exp: res.exp, sig: res.sig });
+            window.__ssoError = '';
+            const ov = document.getElementById('spa-login-overlay');
+            if (ov) ov.remove();
+            const header = document.querySelector('header');
+            if (header) header.style.display = '';
+            window.onload();
+          } else {
+            btn.disabled = false;
+            btn.innerHTML = 'Login to Dashboard';
+            msg.innerText = (res && res.message) || 'Login failed.';
+            msg.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = 'Login to Dashboard';
+          msg.innerText = 'Server error: ' + (err && err.message ? err.message : err);
+          msg.classList.remove('hidden');
+        })
+        .processLogin(email, pass);
+    }
+
+    function appLogout() {
+      clearSession();
+      apiCacheClear();
+      currentUser = null;
+      const f = document.getElementById('admin-dashboard-filter');
+      if (f) f.remove();
+      showAuthErrorModal();
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('spa-password');
+      const icon = document.getElementById('eye-icon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.076m1.902-3.27A9.778 9.778 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.059 10.059 0 01-2.27 3.623M15 12a3 3 0 11-6 0 3 3 0 016 0zM3 3l18 18" />';
+      } else {
+        input.type = 'password';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
+      }
+    }
+
+    function setGreeting(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const hour = new Date().getHours();
+      let g = 'Good Night 🌙';
+      if (hour >= 5 && hour < 12) g = 'Good Morning ☀️';
+      else if (hour >= 12 && hour < 17) g = 'Good Afternoon 🌤️';
+      else if (hour >= 17 && hour < 21) g = 'Good Evening 🌇';
+      el.innerText = g + '\nThought of the Day';
+    }
+
+    // ---------- NAVIGATION ----------
+    const PAGE_TITLES = {
+      overview: 'Dashboard',
+      job_creation: '1. Job Creation',
+      jd_post_portal: '2. JD Post Portal',
+      pre_screening: '3. Screening',
+      calling: '4. Calling',
+      final_interview: '5. Technical Interview',
+      ceo_interview: '6. Management Interview (Optional)',
+      hr_interview: 'HR Interview',
+      decision: '7. Final Discussion & Salary Negotiation',
+      onboarding: '8. Onboarding'
+    };
+    const PAGE_TEMPLATES = {
+      overview: 'tpl-overview', job_creation: 'tpl-job-creation', jd_post_portal: 'tpl-job-portal',
+      pre_screening: 'tpl-pipeline', calling: 'tpl-calling', hr_interview: 'tpl-hr-interview',
+      ceo_interview: 'tpl-ceo-interview', final_interview: 'tpl-final-interview',
+      decision: 'tpl-final-decision', onboarding: 'tpl-onboarding'
+    };
+
+    let navSeq = 0;
+    function navBar(on) {
+      const b = document.getElementById('nav-progress');
+      if (!b) return;
+      if (on) { b.className = ''; void b.offsetWidth; b.className = 'on'; }
+      else b.className = 'done';
+    }
+
+    /** Opens a tab at once: the page layout shows immediately, data fills in as it arrives.
+        Clicking another tab while one is loading is allowed — the newest click wins. */
+    async function navigate(route, stageFilter = null) {
+      const seq = ++navSeq;
+      navBar(true);
+      try {
+        currentRoute = route;
+        currentStageFilter = PAGE_TITLES[route] || stageFilter || 'HRMS';
+        window.location.hash = route;
+        ensureAdminFilter();                     // runs in the background
+
+        // Recruitment pages need the job list — fetch it early
+        if (['pre_screening', 'calling', 'hr_interview', 'ceo_interview', 'final_interview', 'decision'].indexOf(route) > -1 && !cachedJobs) {
+          apiCall('getActiveJobsForDropdown').then(d => { cachedJobs = d; }).catch(() => {});
+        }
+
+        const titleEl = document.getElementById('page-title');
+        if (titleEl) titleEl.innerText = currentStageFilter;
+
+        const contentDiv = document.getElementById('app-content');
+        const tpl = document.getElementById(PAGE_TEMPLATES[route] || 'tpl-pipeline');
+        if (contentDiv) contentDiv.innerHTML = tpl ? tpl.innerHTML : `<div class="p-20 text-center text-slate-400">Page "${route}" not found.</div>`;
+
+        updateSidebarActive(route);
+        if (contentDiv) contentDiv.scrollTop = 0;
+
+        if (route === 'overview') await renderOverview();
+        else if (route === 'job_creation') await renderJobCreation();
+        else if (route === 'jd_post_portal') await renderJobPortal();
+        else if (route === 'pre_screening') await renderPipeline('Pre-Screening');
+        else if (route === 'calling') await loadCallingStep();
+        else if (route === 'hr_interview') {
+          await loadHRInterviewStep();
+          if (window.pendingHRTab) { const t = window.pendingHRTab; window.pendingHRTab = null; await switchHRTab(t); }
+        }
+        else if (route === 'ceo_interview') await loadCEOInterviewStep();
+        else if (route === 'final_interview') await loadFinalInterviewStep();
+        else if (route === 'decision') await loadFinalDecisionStep();
+        else if (route === 'onboarding') await loadOnboardingStep();
+      } catch (err) {
+        console.error('Navigation error:', err);
+      } finally {
+        if (seq === navSeq) navBar(false);
+      }
+    }
+
+    /** Dashboard shortcuts */
+    function handlePillarClick(key) {
+      navigate({ job: 'job_creation', recruitment: 'pre_screening', onboarding: 'onboarding' }[key] || 'overview');
+    }
+
+    function updateSidebarActive(route) {
+      document.querySelectorAll('.top-nav-btn').forEach(el => el.classList.remove('is-active'));
+      const activeNav = document.getElementById('nav-' + route);
+      if (activeNav) {
+        activeNav.classList.add('is-active');
+        activeNav.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    async function refreshData() {
+      try {
+        if (currentRoute === 'overview') await renderOverview();
+        else if (currentRoute === 'job_creation') await renderJobCreation();
+        else if (currentRoute === 'jd_post_portal') await renderJobPortal();
+        else if (currentRoute === 'pre_screening') await renderPipeline('Pre-Screening');
+        else if (currentRoute === 'calling') await loadCallingStep();
+        else if (currentRoute === 'hr_interview') await loadHRInterviewStep();
+        else if (currentRoute === 'ceo_interview') await loadCEOInterviewStep();
+        else if (currentRoute === 'final_interview') await loadFinalInterviewStep();
+        else if (currentRoute === 'decision') await loadFinalDecisionStep();
+        else if (currentRoute === 'onboarding') await loadOnboardingStep();
+      } catch (e) {
+        console.error('Refresh error:', e);
+      }
+    }
+
+    // ---------- ADMIN "VIEW AS" FILTER ----------
+    async function updateDashboardFilter() {
+      const checkboxes = document.querySelectorAll('input[name="hr-filter"]:checked');
+      const all = document.querySelectorAll('input[name="hr-filter"]');
+      const selectAllBox = document.getElementById('hr-all-checkbox');
+      if (selectAllBox) selectAllBox.checked = all.length === checkboxes.length && checkboxes.length > 0;
+
+      const selectedNames = Array.from(checkboxes).map(cb => cb.value);
+      if (selectedNames.length === 0) {
+        currentDashboardFilter = 'All';
+        document.getElementById('selected-hr-count').innerText = 'All Company';
+      } else {
+        currentDashboardFilter = selectedNames;
+        document.getElementById('selected-hr-count').innerText = selectedNames.length + ' Selected';
+      }
+      showLoader();
+      globalJobsList = [];
+      await refreshData();
+      hideLoader();
+    }
+
+    async function ensureAdminFilter() {
+      const headerActions = document.getElementById('header-action-container');
+      if (!headerActions || !currentUser || currentUser.role !== 'Admin') return;
+      if (document.getElementById('admin-dashboard-filter')) return;
+      try {
+        const users = await apiCall('getDashboardUserList');
+        if (document.getElementById('admin-dashboard-filter')) return;
+        headerActions.insertAdjacentHTML('afterbegin', `
+          <div id="admin-dashboard-filter" class="relative">
+            <button type="button" onclick="toggleMultiSelect()" class="text-[11px] font-bold bg-white/10 text-white border border-white/20 rounded-lg px-3 py-1.5 flex items-center gap-2 hover:bg-white/20 transition-colors">
+              VIEW AS: <span id="selected-hr-count" class="text-lime-200">All Company</span> ▾
+            </button>
+            <div id="hr-multiselect-list" class="hidden absolute top-full right-0 mt-2 w-56 bg-white border border-slate-200 shadow-2xl rounded-2xl z-[150] p-3">
+              <label class="flex items-center gap-3 p-2 hover:bg-indigo-50 rounded-xl cursor-pointer transition-colors">
+                <input type="checkbox" id="hr-all-checkbox" onchange="handleHrSelectAll(this)" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Select All Team</span>
+              </label>
+              <div class="my-2 border-t border-slate-100"></div>
+              <div class="max-h-60 overflow-y-auto custom-scrollbar space-y-1">
+                ${(users || []).map(u => `
+                  <label class="flex items-center gap-3 p-2 hover:bg-indigo-50 rounded-xl cursor-pointer transition-colors">
+                    <input type="checkbox" name="hr-filter" value="${u}" onchange="updateDashboardFilter()" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span class="text-[11px] font-bold text-slate-600">${u}</span>
+                  </label>`).join('')}
+              </div>
+            </div>
+          </div>`);
+      } catch (e) { console.error('View-as filter error', e); }
+    }
+
+    function toggleMultiSelect() {
+      const list = document.getElementById('hr-multiselect-list');
+      if (list) list.classList.toggle('hidden');
+    }
+
+    function handleHrSelectAll(selectAllCb) {
+      document.querySelectorAll('input[name="hr-filter"]').forEach(cb => { cb.checked = selectAllCb.checked; });
+      updateDashboardFilter();
+    }
+
+    window.addEventListener('click', function (e) {
+      const container = document.getElementById('admin-dashboard-filter');
+      const list = document.getElementById('hr-multiselect-list');
+      if (container && list && !container.contains(e.target)) list.classList.add('hidden');
+    });
+
+    // ---------- DASHBOARD ----------
+    async function renderOverview() {
+      if (!currentUser || currentUser.role !== 'Admin') currentDashboardFilter = currentUser ? currentUser.name : 'All';
+
+      let doneCalls = 0;
+      const track = (p) => p.finally(() => { doneCalls++; setLoaderProgress(25 + doneCalls * 22); });
+      const [data, thoughtData, dailyStats] = await Promise.all([
+        track(apiCall('getDashboardStats', currentDashboardFilter)),
+        track(apiCall('getDailyThought', { silent: true }).catch(() => null)),
+        track(apiCall('getDailyCallStats', currentDashboardFilter).catch(() => ({})))
+      ]);
+      if (!data) return;
+
+      const totalPool = data.totalLeads || 0;
+      const activePipe = data.activeLeads || 0;
+      const activeJobs = data.activeJobs || 0;
+
+      // Thought banner + 4 cards
+      const metricsContainer = document.getElementById('dashboard-metrics');
+      if (metricsContainer) {
+        const thoughtHtml = (thoughtData && thoughtData.thought) ? `
+          <div class="col-span-1 md:col-span-2 lg:col-span-4">
+            <div id="thought-banner" class="fade-in">
+              <div class="bg-gradient-to-r from-[#0B4F6E] via-[#0B4F6E] to-[#36B1D0] rounded-2xl px-6 py-4 flex items-start gap-4 shadow-lg relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-8 translate-x-8 pointer-events-none"></div>
+                <span class="text-2xl flex-shrink-0 mt-0.5">💡</span>
+                <div class="flex-1 min-w-0">
+                  <p id="dashboard-greeting" class="text-[10px] font-black text-lime-100 uppercase tracking-widest mb-1 whitespace-pre-line">Thought of the Day</p>
+                  <p class="text-white font-semibold text-sm leading-relaxed italic">"${thoughtData.thought}"</p>
+                  ${thoughtData.author ? `<p class="text-lime-100 text-[11px] font-bold mt-1.5 uppercase tracking-widest">— ${thoughtData.author}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>` : '';
+
+        const card = (o) => `
+          <div onclick="${o.click}" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center hover-card cursor-pointer group transition-all">
+            <div>
+              <p class="text-xs font-bold text-slate-500 uppercase mb-1">${o.label}</p>
+              <h4 class="text-3xl font-black text-slate-800 group-hover:text-${o.c}-600 transition-colors">${o.value}</h4>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-${o.c}-50 text-${o.c}-600 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${o.icon}"></path></svg>
+            </div>
+          </div>`;
+
+        metricsContainer.innerHTML = thoughtHtml +
+          card({ label: 'Active Requisitions', value: activeJobs, c: 'indigo', click: "handlePillarClick('job')",
+            icon: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' }) +
+          card({ label: 'Total Candidate Pool', value: totalPool.toLocaleString(), c: 'lime', click: "navigate('pre_screening')",
+            icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z' }) +
+          card({ label: 'Active in Pipeline', value: activePipe.toLocaleString(), c: 'amber', click: "navigate('calling')",
+            icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' }) +
+          card({ label: 'Conversion Rate', value: (data.conversionRate || '0.0') + '%', c: 'emerald', click: "navigate('overview')",
+            icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' });
+
+        setGreeting('dashboard-greeting');
+      }
+
+      // Recruitment pipeline cards
+      const funnelBox = document.getElementById('dash-funnel');
+      if (funnelBox) {
+        const f = data.funnel || {};
+        const stages = [
+          { k: 'Requisitions', label: 'Open Jobs',     sub: 'Active requisitions',   c: '#0B4F6E', bg: '#EEF6F9', i: '📋', click: "handlePillarClick('job')" },
+          { k: 'Pool',         label: 'New Pool',      sub: 'Awaiting screening',    c: '#0E7FA0', bg: '#EEF6F9', i: '📥', click: "navigate('pre_screening')" },
+          { k: 'Calling',      label: 'In Calling',    sub: 'Being contacted',       c: '#0284C7', bg: '#E0F2FE', i: '📞', click: "navigate('calling')" },
+          { k: 'Interviews',   label: 'In Interviews', sub: 'Technical / Management', c: '#D97706', bg: '#FEF3C7', i: '🎯', click: "navigate('final_interview')" },
+          { k: 'Hired',        label: 'Hired',         sub: 'Joined',                c: '#1E7B34', bg: '#DCFCE7', i: '🏆', click: "handlePillarClick('onboarding')" }
+        ];
+        funnelBox.innerHTML = stages.map((s, n) => {
+          const v = Number(f[s.k]) || 0;
+          return `
+            <div onclick="${s.click}" class="relative cursor-pointer rounded-xl border border-slate-100 bg-white p-3 hover:shadow-md transition-all" style="border-top:3px solid ${s.c};">
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base" style="background:${s.bg};">${s.i}</span>
+                <span class="text-[9px] font-black text-slate-300 tracking-wider">STEP ${n + 1}</span>
+              </div>
+              <p class="text-2xl font-black leading-tight" style="color:${s.c};">${v}</p>
+              <p class="text-[11px] font-black text-slate-700 uppercase tracking-wide mt-0.5">${s.label}</p>
+              <p class="text-[10px] font-semibold text-slate-400">${s.sub}</p>
+              ${n < stages.length - 1 ? '<span class="hidden lg:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-white border border-slate-200 items-center justify-center text-[11px] font-black text-slate-400">›</span>' : ''}
+            </div>`;
+        }).join('');
+      }
+
+      // Application sources
+      const srcLabels = Object.keys(data.sources || {});
+      const srcEmpty = document.getElementById('dash-source-empty');
+      if (srcEmpty) srcEmpty.classList.toggle('hidden', srcLabels.length > 0);
+      if (charts.source) { charts.source.destroy(); charts.source = null; }
+      const sourceCanvas = document.getElementById('chartSource');
+      if (sourceCanvas && srcLabels.length) {
+        charts.source = new Chart(sourceCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: srcLabels,
+            datasets: [{
+              data: srcLabels.map(k => data.sources[k]),
+              backgroundColor: ['#0B4F6E', '#7b3fe4', '#2f6fdb', '#2ea36b', '#f2c230', '#f08a24', '#d8363a', '#4338a8', '#0E7FA0', '#64748B'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 10, font: { size: 10, weight: 'bold' } } },
+              datalabels: { display: false }
+            }
+          }
+        });
+      }
+
+      // Calling summary (this month + today)
+      const callBox = document.getElementById('dash-call-summary');
+      if (callBox) {
+        const stats = dailyStats || {};
+        const cats = [
+          { k: 'Shortlist',      label: 'Shortlisted',    c: 'emerald', i: '✅' },
+          { k: 'Call Later',     label: 'Call Later',     c: 'sky',     i: '🕒' },
+          { k: 'Did Not Pick',   label: 'Not Answered',   c: 'amber',   i: '📵' },
+          { k: 'Not Interested', label: 'Not Interested', c: 'slate',   i: '🚫' },
+          { k: 'Wrong Number',   label: 'Wrong Number',   c: 'orange',  i: '❌' },
+          { k: 'Reject',         label: 'Rejected',       c: 'rose',    i: '⛔' }
+        ];
+        const today = new Date().getDate();
+        const monthTotal = k => Object.keys(stats).reduce((t, d) => t + (Number((stats[d] || {})[k]) || 0), 0);
+        const todayVal = k => Number((stats[today] || {})[k]) || 0;
+        callBox.innerHTML = cats.map(x => `
+          <div class="rounded-xl border border-${x.c}-100 bg-${x.c}-50 p-3">
+            <p class="text-[10px] font-black text-${x.c}-600 uppercase tracking-wide">${x.i} ${x.label}</p>
+            <p class="text-xl font-black text-slate-800 mt-1">${monthTotal(x.k)}</p>
+            <p class="text-[10px] font-semibold text-slate-400">Today: ${todayVal(x.k)}</p>
+          </div>`).join('');
+        const m = document.getElementById('dash-call-month');
+        if (m) m.innerText = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      }
+    }
+
+    // ---------- JOB DETAILS (view) ----------
+    function viewJobDetails(index) {
+      const j = globalJobsList[index];
+      if (!j) return;
+      document.getElementById('modal-jd-title').innerText = j.Title;
+      document.getElementById('modal-jd-sno').innerText = 'Request #: ' + j.SNo;
+      document.getElementById('modal-jd-date').innerText = j.Urgency || '-';
+      document.getElementById('modal-jd-dept').innerText = j.Department;
+      document.getElementById('modal-jd-exp').innerText = j.Experience;
+      document.getElementById('modal-jd-profile').innerText = j.ProfileType;
+      document.getElementById('modal-jd-spec').innerText = j.Specification || 'No skills listed';
+
+      const badge = (name, active) => active
+        ? `<span class="px-2 py-1 text-[10px] font-bold uppercase rounded bg-indigo-600 text-white">${name}</span>`
+        : `<span class="px-2 py-1 text-[10px] font-bold uppercase rounded bg-slate-100 text-slate-300 border border-dashed">${name}</span>`;
+      const p = j.Portals || {};
+      document.getElementById('modal-jd-portals-container').innerHTML =
+        badge('LinkedIn', p.LinkedIn) + badge('Naukri', p.Naukri) + badge('Indeed', p.Indeed) + badge('Shine', p.Shine) + badge('Website', p.Website);
+
+      const linkContainer = document.getElementById('modal-jd-link-container');
+      linkContainer.innerHTML = (j.JDLink && String(j.JDLink).startsWith('http'))
+        ? `<a href="${j.JDLink}" target="_blank" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition inline-flex items-center gap-2 shadow-lg">Open JD File</a>`
+        : `<span class="text-slate-400 text-[10px] italic">No JD uploaded</span>`;
+      openModal('job-details-modal');
+    }
+
+    // ---------- CREATE / EDIT JOB ----------
+    async function submitJob(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-job');
+      const editId = document.getElementById('edit-job-id').value;
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
+      showLoader();
+
+      const payload = {
+        requestId: editId,
+        requestedBy: document.getElementById('job-requested-by').value,
+        title: document.getElementById('job-title').value,
+        subDepartment: document.getElementById('job-subdept').value,
+        newOrReplacement: document.getElementById('job-vac-type').value,
+        replacementOf: document.getElementById('job-repl-name').value,
+        replacementDesignation: document.getElementById('job-repl-desig').value,
+        vacancyApproved: document.getElementById('job-vac-approved').value,
+        department: document.getElementById('job-dept').value,
+        profileType: document.getElementById('job-profile').value,
+        experience: document.getElementById('job-exp').value,
+        ctc: document.getElementById('job-ctc').value,
+        gender: document.getElementById('job-gender').value,
+        vacancies: document.getElementById('job-vacancies').value,
+        qualification: document.getElementById('job-qual').value,
+        location: document.getElementById('job-loc').value,
+        urgency: document.getElementById('job-urgency').value,
+        specification: document.getElementById('job-spec').value,
+        remarks: document.getElementById('job-remarks').value,
+        jdFile: null
+      };
+
+      const fileInput = document.getElementById('job-jd-file');
+      const file = fileInput ? fileInput.files[0] : null;
+      if (!file) return executeSubmitJob(payload, editId, btn, originalText);
+
+      if (file.size > 2 * 1024 * 1024) {
+        toast('File too large! Maximum size is 2 MB.', 'error');
+        btn.disabled = false; btn.innerHTML = originalText; hideLoader();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async function (evt) {
+        payload.jdFile = { data: evt.target.result.split(',')[1], mimeType: file.type, name: file.name };
+        await executeSubmitJob(payload, editId, btn, originalText);
+      };
+      reader.onerror = function () {
+        toast('Error reading the JD file', 'error');
+        btn.disabled = false; btn.innerHTML = originalText; hideLoader();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function executeSubmitJob(payload, editId, btn, originalText) {
+      try {
+        await apiCall(editId ? 'updateJobDetails' : 'createJob', payload);
+        cachedJobs = null;
+        toast(editId ? 'Requisition updated' : 'Requisition created');
+        closeModal('job-modal');
+        document.getElementById('form-job').reset();
+        globalJobsList = [];
+        if (currentRoute === 'job_creation') await renderJobCreation();
+        else if (currentRoute === 'jd_post_portal') await renderJobPortal();
+      } catch (err) {
+        toast('Error saving job: ' + err, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        hideLoader();
+      }
+    }
+
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'job-jd-file') {
+        const file = e.target.files[0];
+        if (file) setJdFileLabel(`Selected file: <span class="font-bold text-indigo-600">${file.name}</span>`);
+      }
+    });
+
+    function openEditJobModal(index) {
+      const j = globalJobsList[index];
+      if (!j) return;
+      document.getElementById('edit-job-id').value = j.SNo;
+      document.getElementById('job-modal-title').innerText = 'Edit Requisition: ' + j.SNo;
+      document.getElementById('btn-save-job').innerHTML = 'Save Changes';
+      setJobRequester(j.RequestedBy);
+      document.getElementById('job-title').value = j.Title;
+      loadReqDepartments(j.Department, j.SubDepartment);
+      document.getElementById('job-vac-type').value = j.NewOrReplacement || 'New Vacancy';
+      toggleJobReplacement();
+      document.getElementById('job-repl-name').value = j.ReplacementOf || '';
+      document.getElementById('job-repl-desig').value = j.ReplacementDesignation || '';
+      document.getElementById('job-vac-approved').value = j.VacancyApproved || 'Pending';
+      document.getElementById('job-profile').value = j.ProfileType;
+      document.getElementById('job-exp').value = j.Experience;
+      document.getElementById('job-ctc').value = j.CTC;
+      document.getElementById('job-vacancies').value = j.Vacancies;
+      loadMasterDropdowns(j.Qualification || '', j.Location || '');
+      document.getElementById('job-urgency').value = j.Urgency || 'Medium';
+      document.getElementById('job-spec').value = j.Specification || '';
+      document.getElementById('job-remarks').value = j.Remarks || '';
+      setJdFileLabel(j.JDLink
+        ? `Current JD: <a href="${j.JDLink}" target="_blank" class="text-indigo-600 font-bold underline">View file</a> (upload to replace)`
+        : 'Click to upload JD <span class="font-bold text-indigo-600">(PDF only)</span>');
+      openModal('job-modal');
+    }
+
+    // ---------- JOB CREATION LIST ----------
+    async function renderJobCreation() {
+      globalJobsList = await apiCall('getJobs', currentDashboardFilter);
+      const deptSel = document.getElementById('jc-dept-filter');
+      if (deptSel) {
+        const cur = deptSel.value || 'All';
+        const depts = [...new Set(globalJobsList.map(j => j.Department).filter(d => d && d !== '-'))].sort();
+        deptSel.innerHTML = '<option value="All">All Departments</option>' + depts.map(d => `<option${d === cur ? ' selected' : ''}>${d}</option>`).join('');
+      }
+      applyJobCreationFilters();
+    }
+
+    function applyJobCreationFilters() {
+      const search = (document.getElementById('jc-search')?.value || '').toLowerCase();
+      const dept = document.getElementById('jc-dept-filter')?.value || 'All';
+      filteredJobsData = globalJobsList.filter(j =>
+        (String(j.Title).toLowerCase().includes(search) || String(j.SNo).toLowerCase().includes(search)) && (dept === 'All' || j.Department === dept)
+      );
+      sortData();
+      jobsCurrentPage = 1;
+      renderJobCreationUI();
+    }
+
+    function sortJobs(col) {
+      if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortCol = col; sortDir = 'asc'; }
+      sortData();
+      if (currentRoute === 'job_creation') renderJobCreationUI();
+      else renderJobPortalUI();
+    }
+
+    function sortData() {
+      filteredJobsData.sort((a, b) => {
+        const v1 = a[sortCol], v2 = b[sortCol];
+        if (typeof v1 === 'string') return sortDir === 'asc' ? v1.localeCompare(String(v2)) : String(v2).localeCompare(v1);
+        return sortDir === 'asc' ? v1 - v2 : v2 - v1;
+      });
+    }
+
+    function renderJobCreationUI() {
+      const tbody = document.getElementById('jc-table-body');
+      if (!tbody) return;
+      renderJobMetrics('jc-metrics-container');
+      const total = filteredJobsData.length;
+      const startIdx = (jobsCurrentPage - 1) * jobsRowsPerPage;
+      const pageData = filteredJobsData.slice(startIdx, startIdx + jobsRowsPerPage);
+
+      if (!pageData.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-12 text-center text-slate-400 italic">No requisitions found.</td></tr>';
+      } else {
+        tbody.innerHTML = pageData.map(j => {
+          const statusClass = j.Status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+          const idx = globalJobsList.findIndex(item => item.SNo === j.SNo);
+          return `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-4 py-4 font-mono text-xs font-bold text-indigo-600">${j.SNo}</td>
+              <td class="px-4 py-4 font-bold text-slate-800">${j.Title}</td>
+              <td class="px-4 py-4 text-xs font-medium uppercase text-slate-500">${j.ProfileType}</td>
+              <td class="px-4 py-4 text-slate-600">${j.Responsible || '-'}</td>
+              <td class="px-4 py-4 text-slate-600">${j.Department}${j.SubDepartment ? `<div class="text-[10px] text-slate-400 font-bold">${j.SubDepartment}</div>` : ''}</td>
+              <td class="px-4 py-4 text-center text-slate-500 font-medium">${j.Experience}</td>
+              <td class="px-4 py-4 text-center">${vacancyCell(j)}</td>
+              <td class="px-4 py-4 text-center"><span class="px-3 py-1 rounded-full text-[10px] font-black uppercase ${statusClass}">${j.Status}</span></td>
+              <td class="px-4 py-4 text-right whitespace-nowrap">
+                <button onclick="viewJobDetails(${idx})" class="p-1.5 text-slate-400 hover:text-indigo-600 transition" title="View">👁</button>
+                <button onclick="openEditJobModal(${idx})" class="p-1.5 text-slate-400 hover:text-indigo-600 transition" title="Edit">✎</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+      renderPagination('jc-pagination', total, 'creation');
+    }
+
+    // ---------- JD POST PORTAL ----------
+    async function renderJobPortal() {
+      globalJobsList = await apiCall('getJobs', currentDashboardFilter);
+      filteredJobsData = globalJobsList.filter(j => j.Status !== 'Cancelled');
+      jobsCurrentPage = 1;
+      renderJobPortalUI();
+    }
+
+    function renderJobPortalUI() {
+      const tbody = document.getElementById('jp-table-body');
+      if (!tbody) return;
+      renderJobMetrics('jp-metrics-container');
+      const total = filteredJobsData.length;
+      const startIdx = (jobsCurrentPage - 1) * jobsRowsPerPage;
+      const pageData = filteredJobsData.slice(startIdx, startIdx + jobsRowsPerPage);
+
+      if (!pageData.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-12 text-center text-slate-400 italic">No requisitions found.</td></tr>';
+      } else {
+        tbody.innerHTML = pageData.map(j => {
+          const badge = (n, a) => a
+            ? `<span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-[9px] font-bold mr-1">${n}</span>`
+            : `<span class="bg-slate-50 text-slate-300 border border-dashed px-2 py-0.5 rounded text-[9px] font-bold mr-1">${n}</span>`;
+          const p = j.Portals || {};
+          const idx = globalJobsList.findIndex(item => item.SNo === j.SNo);
+          return `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-6 py-4 font-mono font-bold text-indigo-600 text-xs">${j.SNo}</td>
+              <td class="px-6 py-4 font-bold text-slate-800">${j.Title}</td>
+              <td class="px-6 py-4 text-center">${vacancyCell(j)}</td>
+              <td class="px-6 py-4">${badge('LI', p.LinkedIn)}${badge('NK', p.Naukri)}${badge('ID', p.Indeed)}${badge('SH', p.Shine)}${badge('WS', p.Website)}</td>
+              <td class="px-6 py-4 text-xs italic text-slate-400">${j.PostingRemarks || '-'}</td>
+              <td class="px-4 py-4 text-center">
+                ${(j.JDLink && String(j.JDLink).startsWith('http'))
+                  ? `<a href="${j.JDLink}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 transition">📄 View</a>`
+                  : '<span class="text-[10px] font-bold text-slate-300">—</span>'}
+              </td>
+              <td class="px-4 py-4">
+                ${j.FormLink
+                  ? `<div class="flex items-center gap-1.5">
+                       <button onclick="copyFormLink('${j.FormLink}', this)" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-indigo-100 transition">🔗 Copy</button>
+                       <a href="${j.FormLink}" target="_blank" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Open ↗</a>
+                     </div>`
+                  : '<span class="text-[10px] font-semibold text-slate-400 italic whitespace-nowrap">Select platform first</span>'}
+              </td>
+              <td class="px-4 py-4 text-center">
+                <button onclick="openJobApplications('${j.SNo}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-indigo-100 transition whitespace-nowrap">
+                  👥 ${j.Applications || 0} · View
+                </button>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button onclick="openPostingModal(${idx})" class="bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-[10px] font-bold hover:bg-indigo-700 transition">Manage</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+      renderPagination('jp-pagination', total, 'portal');
+    }
+
+    function renderPagination(id, total, section) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const totalPages = Math.max(1, Math.ceil(total / jobsRowsPerPage));
+      const start = total === 0 ? 0 : (jobsCurrentPage - 1) * jobsRowsPerPage + 1;
+      const end = Math.min(jobsCurrentPage * jobsRowsPerPage, total);
+      container.innerHTML = `
+        <p class="text-xs font-bold text-slate-500">Showing <span class="text-slate-800">${start}–${end}</span> of <span class="text-slate-800">${total}</span></p>
+        <div class="flex gap-1">
+          <button onclick="changeJobPage(${jobsCurrentPage - 1}, '${section}')" ${jobsCurrentPage <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded border bg-white text-xs disabled:opacity-30">Prev</button>
+          <button onclick="changeJobPage(${jobsCurrentPage + 1}, '${section}')" ${jobsCurrentPage >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded border bg-white text-xs disabled:opacity-30">Next</button>
+        </div>`;
+    }
+
+    function changeJobPage(page, section) {
+      jobsCurrentPage = page;
+      if (section === 'creation') renderJobCreationUI();
+      else renderJobPortalUI();
+      document.getElementById('app-content').scrollTop = 0;
+    }
+
+    function renderJobMetrics(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const stats = {
+        total: globalJobsList.length,
+        pending: globalJobsList.filter(j => j.Status === 'Pending').length,
+        approved: globalJobsList.filter(j => j.Status === 'Approved').length,
+        vacancies: globalJobsList.reduce((sum, j) => sum + (parseInt(j.Vacancies) || 0), 0)
+      };
+      const items = [
+        { t: 'Total Requests', v: stats.total, c: 'indigo', i: '📋' },
+        { t: 'Pending', v: stats.pending, c: 'amber', i: '⏳' },
+        { t: 'Approved', v: stats.approved, c: 'emerald', i: '✅' },
+        { t: 'Total Vacancies', v: stats.vacancies, c: 'lime', i: '👥' }
+      ];
+      container.innerHTML = items.map(x => `
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4 hover-card">
+          <div class="w-12 h-12 rounded-xl bg-${x.c}-50 flex items-center justify-center text-xl">${x.i}</div>
+          <div><p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${x.t}</p><h4 class="text-2xl font-black text-slate-800">${x.v}</h4></div>
+        </div>`).join('');
+    }
+
+    /** Vacancy: total + "x filled · y left" + progress bar */
+    function vacancyCell(j) {
+      const total = parseInt(j.Vacancies, 10) || 0;
+      const filled = parseInt(j.Filled, 10) || 0;
+      const left = Math.max(0, total - filled);
+      const pct = total ? Math.min(100, Math.round((filled / total) * 100)) : 0;
+      return `
+        <div class="inline-flex flex-col items-center min-w-[96px]" title="${filled} of ${total} filled, ${left} remaining">
+          <div class="text-sm font-black text-slate-800 leading-tight">${total}</div>
+          <div class="text-[10px] font-bold whitespace-nowrap">
+            <span class="text-emerald-600">${filled} filled</span>
+            <span class="text-slate-300">·</span>
+            <span class="${left ? 'text-amber-600' : 'text-slate-400'}">${left} left</span>
+          </div>
+          <div class="w-full h-1 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div></div>
+        </div>`;
+    }
+
+    // ---------- PORTAL POSTINGS ----------
+    let currentEditingJobId = null;
+    function openPostingModal(index) {
+      const j = globalJobsList[index];
+      if (!j) return;
+      currentEditingJobId = j.SNo;
+      const p = j.Portals || {};
+      document.getElementById('post-modal-id').innerText = j.SNo;
+      document.getElementById('chk-website').checked = !!p.Website;
+      document.getElementById('chk-naukri').checked = !!p.Naukri;
+      document.getElementById('chk-linkedin').checked = !!p.LinkedIn;
+      document.getElementById('chk-indeed').checked = !!p.Indeed;
+      document.getElementById('chk-shine').checked = !!p.Shine;
+      document.getElementById('post-remarks').value = j.PostingRemarks || '';
+      openModal('posting-modal');
+    }
+
+    async function savePostingStatus() {
+      const btn = document.getElementById('btn-save-posting');
+      const originalText = btn.innerText;
+      btn.innerText = 'Saving...';
+      btn.disabled = true;
+      try {
+        const res = await apiCall('updatePortalStatus', {
+          id: currentEditingJobId,
+          portals: {
+            website: document.getElementById('chk-website').checked,
+            naukri: document.getElementById('chk-naukri').checked,
+            linkedin: document.getElementById('chk-linkedin').checked,
+            indeed: document.getElementById('chk-indeed').checked,
+            shine: document.getElementById('chk-shine').checked
+          },
+          remarks: document.getElementById('post-remarks').value
+        });
+        toast((res && res.message) || 'Postings updated');
+        closeModal('posting-modal');
+        globalJobsList = [];
+        await renderJobPortal();
+      } catch (err) {
+        toast('Update failed: ' + err, 'error');
+      } finally {
+        btn.innerText = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function handleJDRefresh() {
+      const btn = document.getElementById('jd-refresh-btn');
+      const icon = document.getElementById('jd-refresh-icon');
+      if (icon) icon.classList.add('animate-spin');
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-50'); }
+      try {
+        apiCacheClear();
+        globalJobsList = [];
+        await renderJobPortal();
+        toast('Portal refreshed');
+      } catch (e) {
+        toast('Refresh failed', 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-50'); }
+      }
+    }
+
+    // ---------- SCREENING ----------
+    async function renderPipeline() {
+      const elPipeTitle = document.getElementById('pipeline-title');
+      if (elPipeTitle) elPipeTitle.innerText = 'Candidate Screening';
+      const container = document.getElementById('pipeline-grid');
+      if (!container) return;
+
+      container.className = 'space-y-6 pb-10';
+      container.innerHTML = `
+        <div class="flex gap-2 mb-2">
+          <button id="btn-active" onclick="togglePipelineView('Active')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-black uppercase tracking-widest shadow-md transition">Active Leads</button>
+          <button id="btn-pipeline" onclick="togglePipelineView('Pipeline')" class="px-4 py-2 bg-white text-slate-500 border border-slate-200 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition">Pipeline</button>
+        </div>
+
+        <div id="ps-filter-bar" class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="relative w-full md:w-96">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </span>
+            <input type="text" id="ps-global-search" oninput="applyPreScreeningFilters()" placeholder="Search name, ID or department..."
+              class="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-transparent focus:border-indigo-500 rounded-xl outline-none text-sm font-bold transition-all">
+          </div>
+          <div class="flex gap-2 w-full md:w-auto overflow-x-auto custom-table-scroll pb-1 md:pb-0 md:flex-wrap md:justify-center">
+            <button onclick="filterPreScreening('All')" id="btn-all" class="filter-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-indigo-600 text-white transition shadow-md">All</button>
+            <button onclick="filterPreScreening('LinkedIn')" id="btn-linkedin" class="filter-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border border-slate-200 bg-white text-slate-600">LinkedIn</button>
+            <button onclick="filterPreScreening('Naukri')" id="btn-naukri" class="filter-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border border-slate-200 bg-white text-slate-600">Naukri</button>
+            <button onclick="filterPreScreening('Indeed')" id="btn-indeed" class="filter-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border border-slate-200 bg-white text-slate-600">Indeed</button>
+            <button onclick="filterPreScreening('Other')" id="btn-other" class="filter-btn flex-shrink-0 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border border-slate-200 bg-white text-slate-600">Others</button>
+          </div>
+        </div>
+
+        <div id="pipeline-content-area" class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-[65vh] md:h-[55vh]">
+          <div class="overflow-auto custom-scrollbar flex-1">
+            <table class="w-full text-left border-collapse min-w-[1000px]">
+              <thead class="bg-slate-50 text-[10px] uppercase font-black sticky top-0 z-10 shadow-sm tracking-widest">
+                <tr>
+                  <th class="px-4 py-4 cursor-pointer" onclick="handlePreScreeningSort('Lead_ID')">Candidate ID ↕</th>
+                  <th class="px-4 py-4 cursor-pointer" onclick="handlePreScreeningSort('Name')">Candidate Name ↕</th>
+                  <th class="px-4 py-3">Phone</th>
+                  <th class="px-4 py-4 cursor-pointer" onclick="handlePreScreeningSort('Source')">Source ↕</th>
+                  <th class="px-4 py-4 cursor-pointer" onclick="handlePreScreeningSort('Department')">Department ↕</th>
+                  <th class="px-4 py-4 text-center cursor-pointer" onclick="handlePreScreeningSort('Experience')">Exp ↕</th>
+                  <th class="px-4 py-3 text-center">Resume</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="prescreen-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>`;
+
+      await togglePipelineView(window.pendingScreeningTab || 'Active');
+      window.pendingScreeningTab = null;
+    }
+
+    async function togglePipelineView(viewType) {
+      currentViewType = viewType;
+      preScreeningCurrentPage = 1;
+      const btnActive = document.getElementById('btn-active');
+      const btnPipe = document.getElementById('btn-pipeline');
+      if (!btnActive || !btnPipe) return;
+      const on = 'px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-black uppercase tracking-widest shadow-md transition';
+      const off = 'px-4 py-2 bg-white text-slate-500 border border-slate-200 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-slate-50 transition';
+      btnActive.className = viewType === 'Active' ? on : off;
+      btnPipe.className = viewType === 'Pipeline' ? on : off;
+
+      const filterBtns = document.querySelector('#ps-filter-bar > div:last-child');
+      if (filterBtns) filterBtns.classList.toggle('hidden', viewType !== 'Active');
+
+      const tbody = document.getElementById('prescreen-table-body');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-16 text-center">
+          <div class="inline-block w-9 h-9 border-4 border-slate-200 border-t-[#0E7FA0] rounded-full animate-spin"></div>
+          <p class="mt-3 text-[11px] font-bold text-slate-400 uppercase tracking-widest">Loading...</p></td></tr>`;
+      }
+
+      try {
+        if (viewType === 'Active') {
+          const allData = await apiCall('getCandidatesByPlatform', 'All');
+          activeLeadsCache = (allData || []).filter(l => !['Pipeline', 'Shortlisted', 'Rejected'].includes((l.RawData || {}).Status));
+          currentPreScreeningData = [...activeLeadsCache];
+          renderPreScreeningTable('Active');
+        } else {
+          pipelineLeadsCache = (await apiCall('getPipelineCandidates', currentDashboardFilter)) || [];
+          currentPreScreeningData = [...pipelineLeadsCache];
+          renderPipelineTable();
+        }
+      } catch (e) {
+        console.error('Screening load error:', e);
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" class="p-12 text-center">
+            <p class="text-sm font-bold text-rose-500">Could not load data.</p>
+            <button onclick="togglePipelineView('${viewType}')" class="mt-3 px-4 py-2 bg-rose-100 text-rose-600 rounded-lg text-xs font-bold hover:bg-rose-200 transition">Retry</button></td></tr>`;
+        }
+      }
+    }
+
+    async function filterPreScreening(platform) {
+      const tbody = document.getElementById('prescreen-table-body');
+      if (!tbody) return;
+      currentPlatformFilter = platform;
+      currentViewType = 'Active';
+      preScreeningCurrentPage = 1;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+        btn.classList.add('bg-white', 'text-slate-600');
+      });
+      const activeBtn = document.getElementById('btn-' + platform.toLowerCase());
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        activeBtn.classList.remove('bg-white', 'text-slate-600');
+      }
+
+      try {
+        const allData = await apiCall('getCandidatesByPlatform', 'All');
+        const data = (allData || []).filter(c => {
+          const s = String(c.Source || '').toLowerCase();
+          if (platform === 'All') return true;
+          if (platform === 'Other') return !['linkedin', 'naukri', 'indeed'].some(p => s.includes(p));
+          return s.includes(platform.toLowerCase());
+        });
+        activeLeadsCache = data.filter(l => !['Pipeline', 'Shortlisted', 'Rejected'].includes((l.RawData || {}).Status));
+        applyPreScreeningFilters();
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-10 text-center text-red-500 font-bold">Could not load data.</td></tr>';
+      }
+    }
+
+    function applyPreScreeningFilters() {
+      const searchEl = document.getElementById('ps-global-search');
+      const term = searchEl ? searchEl.value.toLowerCase() : '';
+      const sourceList = currentViewType === 'Active' ? activeLeadsCache : pipelineLeadsCache;
+      preScreeningCurrentPage = 1;
+      currentPreScreeningData = sourceList.filter(l =>
+        String(l.Name || '').toLowerCase().includes(term) ||
+        String(l.Lead_ID || '').toLowerCase().includes(term) ||
+        String(l.Department || '').toLowerCase().includes(term));
+      if (currentViewType === 'Active') renderPreScreeningTable('Active');
+      else renderPipelineTable();
+    }
+
+    function handlePreScreeningSort(key) {
+      if (preScreeningSortConfig.key === key) preScreeningSortConfig.direction = preScreeningSortConfig.direction === 'asc' ? 'desc' : 'asc';
+      else { preScreeningSortConfig.key = key; preScreeningSortConfig.direction = 'asc'; }
+      if (currentViewType === 'Active') renderPreScreeningTable(); else renderPipelineTable();
+    }
+
+    function updatePreScreeningRows(val) {
+      preScreeningRowsPerPage = parseInt(val, 10);
+      preScreeningCurrentPage = 1;
+      if (currentViewType === 'Active') renderPreScreeningTable(); else renderPipelineTable();
+    }
+
+    function changePreScreenPage(step) {
+      preScreeningCurrentPage += step;
+      if (currentViewType === 'Active') renderPreScreeningTable(); else renderPipelineTable();
+      const wrap = document.getElementById('prescreen-table-body').closest('.overflow-auto');
+      if (wrap) wrap.scrollTop = 0;
+    }
+
+    function sortedScreeningData() {
+      const data = [...currentPreScreeningData];
+      const k = preScreeningSortConfig.key, dir = preScreeningSortConfig.direction;
+      if (!k) return data;
+      return data.sort((a, b) => {
+        let v1 = String(a[k] || '').toLowerCase(), v2 = String(b[k] || '').toLowerCase();
+        if (k === 'Experience') { v1 = parseFloat(v1) || 0; v2 = parseFloat(v2) || 0; }
+        if (v1 < v2) return dir === 'asc' ? -1 : 1;
+        if (v1 > v2) return dir === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
+
+    function resumeButton(link) {
+      return (link && String(link).startsWith('http'))
+        ? `<a href="${link}" target="_blank" class="text-red-500 hover:bg-red-100 p-2 rounded-lg transition-all inline-block border border-red-50" title="Open resume">
+             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+           </a>`
+        : '<span class="text-slate-300">-</span>';
+    }
+
+    const ICON_VIEW = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>';
+    const ICON_EDIT = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>';
+
+    function renderPreScreeningTable() {
+      const tbody = document.getElementById('prescreen-table-body');
+      if (!tbody) return;
+      const data = sortedScreeningData();
+      const totalPages = Math.ceil(data.length / preScreeningRowsPerPage);
+      const pageData = data.slice((preScreeningCurrentPage - 1) * preScreeningRowsPerPage, preScreeningCurrentPage * preScreeningRowsPerPage);
+
+      if (!pageData.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-16 text-center text-slate-400 italic">No candidates found.</td></tr>';
+        renderPreScreeningPaginationControls(0);
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(c => {
+        let rowStyle = '', statusBadge = '';
+        if (c.EmailPattern === 'duplicate') { rowStyle = 'style="background-color:#FEF3C7 !important;"'; statusBadge = '<div class="text-[9px] font-black text-amber-800 mt-0.5">⚠️ DUPLICATE</div>'; }
+        else if (c.EmailPattern === 'mismatch') { rowStyle = 'style="background-color:#FEE2E2 !important;"'; statusBadge = '<div class="text-[9px] font-black text-red-800 mt-0.5">🚨 MISMATCH</div>'; }
+        return `
+          <tr ${rowStyle} class="hover:bg-slate-50 border-b border-slate-50 transition-colors">
+            <td class="px-4 py-3 align-top font-bold text-indigo-700 text-xs">${c.Lead_ID}</td>
+            <td class="px-4 py-3"><div class="font-bold text-slate-800 text-sm">${c.Name || 'Unknown'}</div>${statusBadge}</td>
+            <td class="px-4 py-3 text-xs font-mono text-slate-600">${c.Phone || '---'}</td>
+            <td class="px-4 py-3"><span class="text-[9px] font-black uppercase px-2 py-1 rounded bg-indigo-800 text-white shadow-sm">${c.Source || 'Unknown'}</span></td>
+            <td class="px-4 py-3 text-xs text-indigo-600 font-bold">${c.Department || '---'}</td>
+            <td class="px-4 py-3 text-center text-xs font-mono font-bold text-slate-500">${c.Experience || '0'}</td>
+            <td class="px-4 py-3 text-center">${resumeButton(c.ResumeLink)}</td>
+            <td class="px-4 py-3 text-right">
+              <div class="flex justify-end gap-1">
+                <button onclick="viewFullCandidateData('${c.Lead_ID}')" class="text-indigo-600 bg-indigo-50 p-1.5 rounded-lg transition shadow-sm border border-indigo-100" title="View">${ICON_VIEW}</button>
+                <button onclick="openEditCandidateModal('${c.Lead_ID}')" class="p-1.5 text-sky-600 bg-sky-50 rounded-lg transition shadow-sm border border-sky-100" title="Edit">${ICON_EDIT}</button>
+                <button onclick="openLinkJobModal('${c.Lead_ID}')" class="p-1.5 text-emerald-700 bg-emerald-50 rounded-lg transition shadow-sm border border-emerald-100 hover:bg-emerald-100" title="Decision">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+      renderPreScreeningPaginationControls(totalPages);
+    }
+
+    function renderPipelineTable() {
+      const tbody = document.getElementById('prescreen-table-body');
+      if (!tbody) return;
+      const data = sortedScreeningData();
+      const totalPages = Math.ceil(data.length / preScreeningRowsPerPage);
+      const pageData = data.slice((preScreeningCurrentPage - 1) * preScreeningRowsPerPage, preScreeningCurrentPage * preScreeningRowsPerPage);
+
+      if (!pageData.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-16 text-center text-slate-400 italic">No candidates in Pipeline.</td></tr>';
+        renderPreScreeningPaginationControls(0);
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(c => `
+        <tr class="hover:bg-slate-50 border-b border-slate-100 transition-colors">
+          <td class="px-4 py-3 align-top">
+            <span class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-1 rounded border border-indigo-100 uppercase">${c.Lead_ID}</span>
+            <div class="text-[9px] text-slate-400 font-bold mt-1">${c.Request_No || '-'}</div>
+          </td>
+          <td class="px-4 py-3"><div class="font-bold text-slate-800 text-sm">${c.Name}</div><div class="text-[10px] text-slate-400">${c.Email || ''}</div></td>
+          <td class="px-4 py-3 text-xs font-mono text-slate-600">${c.Phone || '---'}</td>
+          <td class="px-4 py-3"><span class="text-[9px] font-black uppercase px-2 py-1 rounded bg-indigo-800 text-white shadow-sm">${c.Source || 'Unknown'}</span></td>
+          <td class="px-4 py-3 text-xs text-indigo-600 font-bold">${c.Department || '---'}</td>
+          <td class="px-4 py-3 text-center text-xs font-mono font-bold text-slate-500">${c.Experience || '0'}</td>
+          <td class="px-4 py-3 text-center">${resumeButton(c.ResumeLink)}</td>
+          <td class="px-4 py-3 text-right">
+            <div class="flex justify-end gap-1">
+              <button onclick="viewFullCandidateData('${c.Lead_ID}')" class="text-indigo-600 bg-indigo-50 p-1.5 rounded-lg transition shadow-sm border border-indigo-100" title="View">${ICON_VIEW}</button>
+              <button onclick="openEditCandidateModal('${c.Lead_ID}')" class="p-1.5 text-sky-600 bg-sky-50 rounded-lg transition shadow-sm border border-sky-100" title="Edit">${ICON_EDIT}</button>
+              <button onclick="openPipelineDecisionModal('${c.Lead_ID}', 'Shortlisted')" class="p-1.5 text-emerald-600 bg-emerald-50 rounded-lg transition shadow-sm border border-emerald-100" title="Shortlist">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              </button>
+              <button onclick="openPipelineDecisionModal('${c.Lead_ID}', 'Rejected')" class="p-1.5 text-rose-600 bg-rose-50 rounded-lg transition shadow-sm border border-rose-100" title="Reject">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`).join('');
+      renderPreScreeningPaginationControls(totalPages);
+    }
+
+    function renderPreScreeningPaginationControls(totalPages) {
+      let container = document.getElementById('prescreen-pagination-controls');
+      if (!container) {
+        const tableBox = document.getElementById('prescreen-table-body').closest('#pipeline-content-area');
+        if (!tableBox) return;
+        container = document.createElement('div');
+        container.id = 'prescreen-pagination-controls';
+        container.className = 'px-4 md:px-6 py-4 bg-slate-50 border-t flex flex-col sm:flex-row justify-between items-center gap-3';
+        tableBox.appendChild(container);
+      }
+      container.innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+            Page ${preScreeningCurrentPage} of ${totalPages || 1} <span class="text-slate-300 ml-2">(${currentPreScreeningData.length} records)</span>
+          </div>
+          <select onchange="updatePreScreeningRows(this.value)" class="text-[10px] font-black uppercase bg-white border border-slate-200 rounded px-2 py-1 outline-none">
+            <option value="10" ${preScreeningRowsPerPage === 10 ? 'selected' : ''}>10 / Page</option>
+            <option value="25" ${preScreeningRowsPerPage === 25 ? 'selected' : ''}>25 / Page</option>
+            <option value="50" ${preScreeningRowsPerPage === 50 ? 'selected' : ''}>50 / Page</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="changePreScreenPage(-1)" ${preScreeningCurrentPage <= 1 ? 'disabled' : ''} class="px-4 py-2 text-[10px] font-black uppercase border rounded-lg bg-white disabled:opacity-30">Prev</button>
+          <button onclick="changePreScreenPage(1)" ${preScreeningCurrentPage >= totalPages ? 'disabled' : ''} class="px-4 py-2 text-[10px] font-black uppercase bg-indigo-700 text-white rounded-lg disabled:opacity-30">Next</button>
+        </div>`;
+    }
+
+    // ---------- SCREENING DECISION (assign job + Shortlist / Pipeline / Reject) ----------
+    function findCandidate(idOrObj) {
+      if (idOrObj && typeof idOrObj === 'object') return idOrObj;
+      return currentPreScreeningData.find(c => String(c.Lead_ID) === String(idOrObj))
+          || activeLeadsCache.find(c => String(c.Lead_ID) === String(idOrObj))
+          || pipelineLeadsCache.find(c => String(c.Lead_ID) === String(idOrObj));
+    }
+
+    function fillJobSelect(candidate) {
+      const select = document.getElementById('link-job-select');
+      const populate = (jobs) => {
+        allActiveJobs = jobs || [];
+        select.innerHTML = '<option value="">Select Job ID</option>' + allActiveJobs.map(j => `<option value="${j.id}">${j.id} - ${j.title}</option>`).join('');
+        if (candidate && candidate.Request_No) { select.value = String(candidate.Request_No).trim(); updateJobPreview(); }
+      };
+      if (cachedJobs && cachedJobs.length) return populate(cachedJobs);
+      select.innerHTML = '<option value="">⏳ Loading Jobs...</option>';
+      apiCall('getActiveJobsForDropdown')
+        .then(jobs => { cachedJobs = jobs; populate(jobs); })
+        .catch(() => { select.innerHTML = '<option value="">Could not load jobs</option>'; });
+    }
+
+    function openLinkJobModal(idOrObj) {
+      const candidate = findCandidate(idOrObj);
+      if (!candidate) return toast('Candidate not found', 'error');
+      currentLinkCandidate = candidate;
+      document.getElementById('link-cand-name').innerText = candidate.Name;
+      document.getElementById('link-job-remarks').value = '';
+      document.getElementById('job-preview').classList.add('hidden');
+      document.getElementById('btn-pipeline-link').style.display = '';
+      document.getElementById('btn-submit-link').onclick = () => submitPreScreeningDecision('Shortlisted');
+      openModal('link-job-modal');
+      fillJobSelect(candidate);
+    }
+
+    function openPipelineDecisionModal(idOrObj, decision) {
+      const candidate = findCandidate(idOrObj);
+      if (!candidate) return toast('Candidate not found', 'error');
+      if (decision === 'Shortlisted') {
+        currentLinkCandidate = candidate;
+        document.getElementById('link-cand-name').innerText = candidate.Name;
+        document.getElementById('job-preview').classList.add('hidden');
+        document.getElementById('link-job-remarks').value = '';
+        document.getElementById('btn-pipeline-link').style.display = 'none';
+        document.getElementById('btn-submit-link').onclick = () => submitPipelineShortlist();
+        openModal('link-job-modal');
+        fillJobSelect(candidate);
+      } else {
+        const remarks = prompt(`Reject "${candidate.Name}"?\nAdd a remark (optional):`);
+        if (remarks === null) return;
+        executePipelineReject(candidate, remarks);
+      }
+    }
+
+    function updateJobPreview() {
+      const val = document.getElementById('link-job-select').value;
+      const preview = document.getElementById('job-preview');
+      if (!val) { preview.classList.add('hidden'); return; }
+      const job = allActiveJobs.find(j => j.id === val);
+      if (job) {
+        document.getElementById('preview-title').innerText = job.title;
+        document.getElementById('preview-dept').innerText = job.dept;
+        preview.classList.remove('hidden');
+      }
+    }
+
+    async function submitPreScreeningDecision(decision) {
+      const jobId = document.getElementById('link-job-select').value;
+      const remarks = document.getElementById('link-job-remarks').value;
+      if (!jobId) return toast('Please select a Job ID first', 'error');
+
+      const buttons = ['btn-reject-link', 'btn-pipeline-link', 'btn-submit-link'].map(id => document.getElementById(id));
+      const labels = buttons.map(b => b.innerHTML);
+      buttons.forEach(b => { b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed'); });
+      const busyBtn = { Rejected: buttons[0], Pipeline: buttons[1], Shortlisted: buttons[2] }[decision];
+      if (busyBtn) busyBtn.innerHTML = '<span class="animate-pulse">Saving...</span>';
+
+      try {
+        await apiCall('processPreScreeningDecision', {
+          rowId: currentLinkCandidate.Lead_ID,
+          jobId: jobId,
+          decision: decision,
+          remarks: remarks,
+          raw: currentLinkCandidate.RawData
+        });
+        toast(`Candidate marked as ${decision}`);
+        closeModal('link-job-modal');
+        showLoader();
+        await refreshData();
+        hideLoader();
+      } catch (e) {
+        toast('Error saving the decision', 'error');
+      } finally {
+        buttons.forEach((b, i) => { b.disabled = false; b.classList.remove('opacity-50', 'cursor-not-allowed'); b.innerHTML = labels[i]; });
+        document.getElementById('link-job-remarks').value = '';
+      }
+    }
+
+    async function submitPipelineShortlist() {
+      const jobId = document.getElementById('link-job-select').value;
+      const remarks = document.getElementById('link-job-remarks').value;
+      if (!jobId) return toast('Please select a Job ID first', 'error');
+      if (!currentLinkCandidate) return toast('No candidate selected', 'error');
+
+      const btn = document.getElementById('btn-submit-link');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Saving...</span>';
+      try {
+        await apiCall('shortlistPipelineCandidate', {
+          candidateId: currentLinkCandidate.Lead_ID,
+          jobId: jobId,
+          name: currentLinkCandidate.Name,
+          email: currentLinkCandidate.Email,
+          phone: currentLinkCandidate.Phone,
+          source: currentLinkCandidate.Source,
+          remarks: remarks
+        });
+        toast(`${currentLinkCandidate.Name} shortlisted and moved to Calling`);
+        closeModal('link-job-modal');
+        document.getElementById('btn-pipeline-link').style.display = '';
+        await togglePipelineView('Pipeline');
+      } catch (e) {
+        toast('Error: ' + e, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Shortlist';
+      }
+    }
+
+    async function executePipelineReject(candidate, remarks) {
+      showLoader();
+      try {
+        await apiCall('rejectPipelineCandidate', { candidateId: candidate.Lead_ID, name: candidate.Name, remarks: remarks });
+        toast(`${candidate.Name} rejected`);
+        await togglePipelineView('Pipeline');
+      } catch (e) {
+        toast('Error: ' + e, 'error');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // ---------- CANDIDATE PROFILE ----------
+    function _infoRow(label, value) {
+      if (!value) return '';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);">
+        <span style="font-size:13px;color:var(--color-text-secondary);">${label}</span>
+        <span style="font-size:13px;font-weight:600;color:var(--color-text-primary);text-align:right;max-width:60%;word-break:break-word;">${value}</span>
+      </div>`;
+    }
+
+    function viewFullCandidateData(leadId) {
+      const candidate = findCandidate(leadId);
+      if (!candidate) return toast('Candidate record not found', 'error');
+      lastViewedCandidate = candidate;
+      const raw = candidate.RawData || {};
+      const val = (key) => {
+        const v = raw[key];
+        if (v === null || v === undefined || v === '') return null;
+        if (v instanceof Date) return v.toLocaleDateString('en-IN');
+        return String(v).trim();
+      };
+      const box = (title, body) => `<div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px;">
+        <div style="font-size:11px;font-weight:700;color:#0B4F6E;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">${title}</div>${body}</div>`;
+
+      const resumeBtn = (candidate.ResumeLink && String(candidate.ResumeLink).startsWith('http'))
+        ? `<a href="${candidate.ResumeLink}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">VIEW RESUME</a>`
+        : '<span style="font-size:12px;color:#94a3b8;font-style:italic;">No resume attached</span>';
+
+      const sStatus = val('Screening_Status');
+      const sBg = sStatus === 'Shortlisted' ? '#dcfce7' : sStatus === 'Rejected' ? '#fee2e2' : '#f1f5f9';
+      const sFg = sStatus === 'Shortlisted' ? '#166534' : sStatus === 'Rejected' ? '#991b1b' : '#64748b';
+
+      document.querySelector('#candidate-view-modal > div').innerHTML = `
+        <div style="padding:22px 26px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:#0B4F6E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;">${String(candidate.Name || '?').charAt(0).toUpperCase()}</div>
+            <div>
+              <div style="font-size:20px;font-weight:700;color:var(--color-text-primary);">${candidate.Name}</div>
+              <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">
+                <span style="background:#EEF6F9;color:#0A4360;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">${candidate.Lead_ID}</span>
+                <span style="margin-left:8px;">${val('Request_No') || candidate.Request_No || '-'}</span>
+                <span style="margin-left:8px;color:#0B4F6E;font-weight:700;">${val('Source') || candidate.Source || '-'}</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="closeModal('candidate-view-modal')" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);padding:4px;" aria-label="Close">
+            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div style="padding:22px 26px;overflow-y:auto;max-height:60vh;display:flex;flex-direction:column;gap:18px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+            ${box('Contact', _infoRow('Phone', val('Candidate_Contact') || candidate.Phone) + _infoRow('Email', val('Candidate_email') || candidate.Email) +
+                  _infoRow('Address', val('Current_Location')) + _infoRow('Age', val('Age') ? val('Age') + ' yrs' : null))}
+            ${box('Professional', _infoRow('Designation', val('Designation')) + _infoRow('Department', val('Department') || candidate.Department) +
+                  _infoRow('Experience', val('Total_experience') ? val('Total_experience') + ' yrs' : null) + _infoRow('Qualification', val('Qualification')))}
+            ${box('Employment', _infoRow('Status', val('Current_status Employed/Unemployed ')) + _infoRow('Notice Period', val('If Employed Notice_period Time')) +
+                  _infoRow('Applied On', val('Timestamp')))}
+            ${box('Compensation', _infoRow('Current CTC', val('Current CTC') ? '₹ ' + val('Current CTC') : null) + _infoRow('Expected CTC', val('Expected_CTC') ? '₹ ' + val('Expected_CTC') : null))}
+          </div>
+
+          ${(val('Referred_By_Name') && val('Referred_By_Name') !== 'N/A') ? box('Referral', _infoRow('Referred By', val('Referred_By_Name')) + _infoRow('Referrer Email', val('Referred_By_Email'))) : ''}
+
+          ${(sStatus || val('Screening_Remarks') || val('Screened_By')) ? box('Screening Notes',
+            (sStatus ? `<div style="margin-bottom:8px;"><span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:${sBg};color:${sFg};">${sStatus}</span></div>` : '') +
+            (val('Screening_Remarks') ? `<div style="font-size:13px;color:var(--color-text-secondary);font-style:italic;">"${val('Screening_Remarks')}"</div>` : '') +
+            (val('Screened_By') ? `<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;">By: <strong>${val('Screened_By')}</strong></div>` : '')) : ''}
+
+          ${box('Application Questions & Answers', '<div id="tech-answers-body" style="font-size:13px;color:var(--color-text-secondary);font-style:italic;">Loading answers...</div>')}
+        </div>
+
+        <div style="padding:14px 26px;background:var(--color-background-secondary);border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center;">
+          <div>${resumeBtn}</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${currentRoute === 'calling' && typeof openCallingLogModal === 'function' ? `<button onclick="openCallingLogModal('${candidate.Lead_ID}')" style="background:#0B4F6E;color:#fff;border:none;padding:8px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">LOG CALL</button>` : ''}
+            <button onclick="closeModal('candidate-view-modal')" style="background:#fff;border:0.5px solid var(--color-border-secondary);padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:var(--color-text-primary);">Close</button>
+          </div>
+        </div>`;
+      openModal('candidate-view-modal');
+
+      apiCall('getCandidateTechnicalAnswers', candidate.Lead_ID).then(answers => {
+        const body = document.getElementById('tech-answers-body');
+        if (!body) return;
+        body.style.fontStyle = 'normal';
+        if (!answers || !answers.length) {
+          body.innerHTML = '<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px;">No application questions found.</div>';
+          return;
+        }
+        body.innerHTML = answers.map((a, i) => `
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="background:#EEF6F9;color:#062A40;font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;border:1px solid #B3D8E5;">Q${i + 1}</span>
+              <span style="font-size:13.5px;font-weight:700;color:#1e293b;">${a.question}</span>
+            </div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-left:4px solid #0E7FA0;padding:12px 16px;border-radius:4px 12px 12px 4px;font-size:14px;color:#334155;white-space:pre-wrap;line-height:1.6;">${a.answer && String(a.answer).startsWith('http') ? `<a href="${a.answer}" target="_blank" style="color:#0B4F6E;font-weight:700;text-decoration:underline;">View attachment</a>` : (a.answer ? String(a.answer).trim() : 'No answer provided')}</div>
+          </div>`).join('');
+      }).catch(() => {
+        const body = document.getElementById('tech-answers-body');
+        if (body) body.innerHTML = '<div style="color:#dc2626;font-size:12px;">Could not load the answers.</div>';
+      });
+    }
+
+    // ---------- ADD / EDIT CANDIDATE ----------
+    async function fillSourceDropdown(selected) {
+      const dlSource = document.getElementById('dl-source');
+      if (!dlSource) return;
+      let sources = [];
+      try { sources = (await apiCall('getDropdownSources', { silent: true })) || []; } catch (e) { sources = []; }
+      if (!sources.length) sources = ['LinkedIn', 'Naukri', 'Indeed', 'Referral', 'Other'];
+      if (selected && sources.indexOf(selected) === -1) sources.push(selected);
+      dlSource.innerHTML = sources.map(s => `<option value="${s}"${s === selected ? ' selected' : ''}>${s}</option>`).join('');
+      dlSource.onchange = toggleDlReferral;
+      toggleDlReferral();
+    }
+
+    async function fillRequestDropdown(selected) {
+      const select = document.getElementById('dl-request-no');
+      select.innerHTML = '<option value="">⏳ Loading Jobs...</option>';
+      try {
+        const jobs = await apiCall('getActiveJobsForDropdown');
+        allActiveJobs = jobs || [];
+        select.innerHTML = allActiveJobs.length
+          ? '<option value="">-- Select Request No --</option>' + allActiveJobs.map(j => `<option value="${j.id}">${j.id} - ${j.title}</option>`).join('')
+          : '<option value="">No active jobs found</option>';
+        if (selected) { select.value = String(selected).trim(); updateDlJobPreview(); }
+      } catch (e) {
+        select.innerHTML = '<option value="">Could not load jobs</option>';
+      }
+    }
+
+    async function openManualLeadModal() {
+      const form = document.getElementById('form-detailed-lead');
+      if (form) form.reset();
+      document.getElementById('dl-edit-row-id').value = '';
+      document.getElementById('manual-lead-modal-title').innerText = 'Add Candidate';
+      document.getElementById('btn-dl-save').innerText = 'Save Candidate';
+      document.getElementById('dl-job-preview').classList.add('hidden');
+      document.getElementById('dl-referral-fields').classList.add('hidden');
+      document.getElementById('dl-exp-fields').classList.add('hidden');
+      window.tempExistingResume = '';
+      openModal('manual-lead-modal');
+      loadCandidateQualDropdown('');
+      fillSourceDropdown('');
+      await fillRequestDropdown('');
+    }
+
+    async function openEditCandidateModal(leadId) {
+      const candidate = findCandidate(leadId);
+      if (!candidate) return toast('Candidate not found', 'error');
+      const raw = candidate.RawData || {};
+
+      document.getElementById('form-detailed-lead').reset();
+      document.getElementById('dl-edit-row-id').value = leadId;
+      document.getElementById('manual-lead-modal-title').innerText = 'Edit & Shortlist Candidate';
+      document.getElementById('btn-dl-save').innerText = 'Update & Shortlist';
+      document.getElementById('dl-job-preview').classList.add('hidden');
+
+      document.getElementById('dl-name').value = raw['Candidate_Name'] || '';
+      document.getElementById('dl-email').value = raw['Candidate_email'] || '';
+      document.getElementById('dl-phone').value = raw['Candidate_Contact'] || '';
+      document.getElementById('dl-dept').value = raw['Department'] || '';
+      document.getElementById('dl-desig').value = raw['Designation'] || '';
+      document.getElementById('dl-loc').value = raw['Current_Location'] || '';
+      document.getElementById('dl-age').value = raw['Age'] || '';
+      document.getElementById('dl-referrer-name').value = raw['Referred_By_Name'] || '';
+      document.getElementById('dl-referrer-email').value = raw['Referred_By_Email'] || '';
+
+      const rawStatus = raw['Current_status Employed/Unemployed '] || '';
+      const rawExp = raw['Total_experience'] || '';
+      let expType = '';
+      if (rawStatus === 'N/A' || rawExp === 'Fresher') expType = 'Fresher';
+      else if (rawStatus === 'Employed') expType = 'Employed';
+      else if (rawStatus === 'Unemployed') expType = 'Unemployed';
+      document.getElementById('dl-exp-type').value = expType;
+      toggleDlExperienceFields();
+      document.getElementById('dl-exp').value = expType === 'Fresher' ? '' : rawExp;
+      document.getElementById('dl-notice').value = raw['If Employed Notice_period Time'] || '';
+      document.getElementById('dl-cctc').value = raw['Current CTC'] || '';
+      document.getElementById('dl-ectc').value = raw['Expected_CTC'] || '';
+
+      window.tempExistingResume = raw['Resume_Link'] || '';
+      openModal('manual-lead-modal');
+      loadCandidateQualDropdown(raw['Qualification'] || '');
+      fillSourceDropdown(raw['Source'] || '');
+      await fillRequestDropdown(candidate.Request_No || raw['Request_No'] || '');
+    }
+
+    function toggleDlReferral() {
+      const src = document.getElementById('dl-source');
+      const isRef = !!src && src.value === 'Referral';
+      const box = document.getElementById('dl-referral-fields');
+      if (box) box.classList.toggle('hidden', !isRef);
+      if (!isRef) {
+        const rn = document.getElementById('dl-referrer-name'), re = document.getElementById('dl-referrer-email');
+        if (rn) rn.value = ''; if (re) re.value = '';
+      }
+    }
+
+    function toggleDlExperienceFields() {
+      const val = document.getElementById('dl-exp-type').value;
+      const show = (val === 'Employed' || val === 'Unemployed');
+      const box = document.getElementById('dl-exp-fields');
+      if (box) box.classList.toggle('hidden', !show);
+      if (!show) ['dl-exp', 'dl-notice', 'dl-cctc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    }
+
+    function updateDlJobPreview() {
+      const val = document.getElementById('dl-request-no').value;
+      const preview = document.getElementById('dl-job-preview');
+      if (!val) { preview.classList.add('hidden'); return; }
+      const job = allActiveJobs.find(j => j.id === val);
+      if (job) {
+        document.getElementById('dl-preview-title').innerText = job.title;
+        document.getElementById('dl-preview-dept').innerText = job.dept;
+        preview.classList.remove('hidden');
+        document.getElementById('dl-dept').value = job.dept;
+        document.getElementById('dl-desig').value = job.title;
+      }
+    }
+
+    async function submitDetailedLead(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-dl-save');
+      const originalText = btn.innerHTML;
+      const reqNo = document.getElementById('dl-request-no').value;
+      if (!reqNo) return toast('Please select a Job Request No', 'error');
+
+      showLoader();
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Saving...</span>';
+
+      const expType = document.getElementById('dl-exp-type').value;
+      const isFresher = expType === 'Fresher';
+      const payload = {
+        rowId: document.getElementById('dl-edit-row-id').value,
+        requestNo: reqNo,
+        existingResume: window.tempExistingResume || '',
+        name: document.getElementById('dl-name').value,
+        email: document.getElementById('dl-email').value,
+        phone: document.getElementById('dl-phone').value,
+        source: document.getElementById('dl-source').value,
+        referrerName: document.getElementById('dl-referrer-name').value || 'N/A',
+        referrerEmail: document.getElementById('dl-referrer-email').value || 'N/A',
+        dept: document.getElementById('dl-dept').value,
+        desig: document.getElementById('dl-desig').value,
+        loc: document.getElementById('dl-loc').value,
+        age: document.getElementById('dl-age').value,
+        qual: document.getElementById('dl-qual').value,
+        exp: isFresher ? 'Fresher' : (document.getElementById('dl-exp').value || 'N/A'),
+        status: isFresher ? 'N/A' : expType,
+        notice: isFresher ? 'N/A' : (document.getElementById('dl-notice').value || 'N/A'),
+        cctc: isFresher ? 'N/A' : (document.getElementById('dl-cctc').value || 'N/A'),
+        ectc: document.getElementById('dl-ectc').value,
+        date: document.getElementById('dl-date').value || new Date().toISOString().split('T')[0],
+        remarks: document.getElementById('dl-screening-remarks').value,
+        fileData: null, fileName: null, mimeType: null
+      };
+
+      const file = document.getElementById('dl-resume-file').files[0];
+      if (!file) return executeSave(payload, btn, originalText);
+      if (file.size > 2 * 1024 * 1024) {
+        toast('File too large! Maximum size is 2 MB.', 'error');
+        btn.disabled = false; btn.innerHTML = originalText; hideLoader();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        payload.fileData = evt.target.result.split(',')[1];
+        payload.fileName = file.name;
+        payload.mimeType = file.type;
+        executeSave(payload, btn, originalText);
+      };
+      reader.onerror = function () {
+        toast('Error reading the resume file', 'error');
+        btn.disabled = false; btn.innerHTML = originalText; hideLoader();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function executeSave(payload, btn, originalText) {
+      try {
+        if (payload.rowId) {
+          await apiCall('saveEditedAndShortlistedLead', payload);
+          toast('Candidate updated & shortlisted');
+        } else {
+          await apiCall('saveDetailedLead', payload);
+          toast('New candidate saved');
+        }
+        closeModal('manual-lead-modal');
+        window.tempExistingResume = '';
+        await refreshData();
+      } catch (e) {
+        console.error('Save error:', e);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        hideLoader();
+      }
+    }
+
+    // ---------- MISC ----------
+    async function openWorkingSheet() {
+      try { window.open(await apiCall('getSpreadsheetUrl'), '_blank'); }
+      catch (e) { toast('Could not open the sheet', 'error'); }
+    }
+
+    function copyToClipboard(text) { copyFormLink(text); }
+
+    function copyFormLink(url, btn) {
+      const done = function () {
+        toast('Link copied!');
+        if (btn) { const t = btn.innerText; btn.innerText = '✓ Copied'; setTimeout(() => btn.innerText = t, 1500); }
+      };
+      const fallback = function () {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { prompt('Copy this link:', url); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
+      else fallback();
+    }
+
+    async function populateDesignations() {
+      try {
+        const titles = await apiCall('getDesignations');
+        const select = document.getElementById('job-title');
+        if (select && titles) select.innerHTML = '<option value="">Select Designation...</option>' + titles.map(t => `<option value="${t}">${t}</option>`).join('');
+      } catch (err) {
+        const select = document.getElementById('job-title');
+        if (select) select.innerHTML = '<option value="">⚠️ Could not load designations</option>';
+      }
+    }
+
+    /** Interview steps: show / hide the calendar */
+    function toggleStepCalendar(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const willShow = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !willShow);
+      if (btn) btn.innerHTML = willShow ? '📅 Hide Calendar' : '📅 Show Calendar';
+    }
+
+    // ---------- SCREENING: "Req No." + "Profile Name" columns after Candidate ID ----------
+    var psReqMap = null, psReqMapAt = 0, psReqMapLoading = false, psJobTitleMap = {}, psReqCounts = {};
+
+    async function loadPsReqMap() {
+      if (psReqMapLoading) return;
+      psReqMapLoading = true;
+      try {
+        const [active, pipe, jobs, counts] = await Promise.all([
+          apiCall('getCandidatesByPlatform', 'All').catch(() => []),
+          apiCall('getPipelineCandidates', currentDashboardFilter).catch(() => []),
+          apiCall('getActiveJobsForDropdown').catch(() => []),
+          apiCall('getApplicantCountsByRequest').catch(() => ({}))
+        ]);
+        psReqCounts = counts || {};
+        const m = {};
+        [].concat(active || [], pipe || []).forEach(c => { if (c && c.Lead_ID) m[String(c.Lead_ID).trim().toUpperCase()] = String(c.Request_No || '').trim(); });
+        psJobTitleMap = {};
+        (jobs || []).forEach(j => { psJobTitleMap[String(j.id).trim()] = j.title; });
+        psReqMap = m;
+        psReqMapAt = Date.now();
+      } finally {
+        psReqMapLoading = false;
+      }
+      addPsReqColumn(true);
+    }
+
+    function addPsReqColumn(force) {
+      const area = document.getElementById('pipeline-content-area');
+      if (!area) return;
+      const table = area.querySelector('table');
+      const headRow = table && table.querySelector('thead tr');
+      if (!headRow) return;
+      const idTh = Array.from(headRow.children).find(th => /candidate\s*id/i.test(th.textContent));
+      if (!idTh) return;
+
+      if (!headRow.querySelector('th[data-req-col]')) {
+        const thReq = document.createElement('th');
+        thReq.setAttribute('data-req-col', '1');
+        thReq.className = 'px-4 py-4';
+        thReq.textContent = 'Req No.';
+        idTh.insertAdjacentElement('afterend', thReq);
+        const thProf = document.createElement('th');
+        thProf.setAttribute('data-prof-col', '1');
+        thProf.className = 'px-4 py-4';
+        thProf.textContent = 'Profile Name';
+        thReq.insertAdjacentElement('afterend', thProf);
+      }
+      const idPos = Array.from(headRow.children).indexOf(idTh);
+
+      table.querySelectorAll('tbody tr').forEach(tr => {
+        const tds = tr.children;
+        if (tds.length === 1 && tds[0].hasAttribute('colspan')) {
+          if (!tr.dataset.reqDone) { tds[0].colSpan = (tds[0].colSpan || 1) + 2; tr.dataset.reqDone = '1'; }
+          return;
+        }
+        let cellReq = tr.querySelector('td[data-req-col]');
+        let cellProf = tr.querySelector('td[data-prof-col]');
+        if (cellReq && cellProf && !force) return;
+
+        const match = tr.textContent.match(/CAN-\d+/i);
+        const id = match ? match[0].toUpperCase() : '';
+        const req = psReqMap ? (psReqMap[id] || '') : null;
+        const title = req ? (psJobTitleMap[req] || '') : '';
+
+        const htmlReq = req === null ? '<span class="text-[10px] text-slate-300">…</span>'
+          : (req ? '<div class="flex items-center gap-1.5"><span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-100 font-mono">' + req + '</span>' +
+                   '<span title="Candidates applied for this job" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-lime-50 text-lime-700 border border-lime-100">👥 ' + (psReqCounts[req] || 0) + '</span></div>'
+                 : '<span class="text-[10px] font-bold text-slate-300">—</span>');
+        const htmlProf = req === null ? '<span class="text-[10px] text-slate-300">…</span>'
+          : (title ? '<div class="text-xs font-bold text-slate-800 truncate max-w-[180px]" title="' + title + '">' + title + '</div>' : '<span class="text-[10px] font-bold text-slate-300">—</span>');
+
+        if (!cellReq) {
+          cellReq = document.createElement('td');
+          cellReq.setAttribute('data-req-col', '1');
+          const ref = tds[idPos];
+          cellReq.className = 'px-4 py-3';
+          if (ref) ref.insertAdjacentElement('afterend', cellReq); else tr.appendChild(cellReq);
+        }
+        cellReq.innerHTML = htmlReq;
+        if (!cellProf) {
+          cellProf = document.createElement('td');
+          cellProf.setAttribute('data-prof-col', '1');
+          cellProf.className = 'px-4 py-3';
+          cellReq.insertAdjacentElement('afterend', cellProf);
+        }
+        cellProf.innerHTML = htmlProf;
+      });
+
+      if (!psReqMap || (Date.now() - psReqMapAt) > 90000) loadPsReqMap();
+    }
+
+    (function () {
+      let raf = 0;
+      const obs = new MutationObserver(function () {
+        if (raf) return;
+        raf = requestAnimationFrame(function () { raf = 0; addPsReqColumn(false); });
+      });
+      const start = function () { const root = document.getElementById('app-content'); if (root) obs.observe(root, { childList: true, subtree: true }); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+
+    // ---------- JD POST PORTAL: applications pop-up ----------
+    function appsEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function openJobApplications(reqNo) {
+      let m = document.getElementById('applications-modal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'applications-modal';
+        m.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] hidden flex items-center justify-center p-4';
+        m.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-start gap-3 flex-shrink-0">
+              <div>
+                <h3 id="apps-modal-title" class="text-base font-black text-[#0B4F6E]">Applications</h3>
+                <p id="apps-modal-sub" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-0.5"></p>
+              </div>
+              <button onclick="closeModal('applications-modal')" class="text-slate-400 hover:text-slate-700 p-1 text-xl leading-none">&times;</button>
+            </div>
+            <div class="px-5 py-3 border-b border-slate-100 flex-shrink-0">
+              <input type="text" id="apps-modal-search" oninput="renderJobApplications(this.value)" placeholder="Search name, ID, phone, source, stage or status..."
+                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#0E7FA0] focus:ring-2 focus:ring-[#0E7FA0]/20">
+            </div>
+            <div id="apps-modal-body" class="flex-1 overflow-auto"></div>
+          </div>`;
+        document.body.appendChild(m);
+        m.addEventListener('click', function (e) { if (e.target === m) closeModal('applications-modal'); });
+      }
+
+      const job = (globalJobsList || []).find(x => String(x.SNo) === String(reqNo)) || {};
+      document.getElementById('apps-modal-title').innerText = 'Applications — ' + reqNo;
+      document.getElementById('apps-modal-sub').innerText = job.Title || '';
+      document.getElementById('apps-modal-search').value = '';
+      document.getElementById('apps-modal-body').innerHTML = '<div class="p-10 text-center text-sm text-slate-400 font-semibold animate-pulse">Loading applications...</div>';
+      openModal('applications-modal');
+
+      try {
+        window.__appsList = (await apiCall('getApplicationsByRequest', reqNo)) || [];
+        document.getElementById('apps-modal-sub').innerText = (job.Title ? job.Title + ' · ' : '') + window.__appsList.length + ' application(s)';
+        renderJobApplications('');
+      } catch (e) {
+        document.getElementById('apps-modal-body').innerHTML = '<div class="p-10 text-center text-sm text-rose-500 font-semibold">Could not load applications.</div>';
+      }
+    }
+
+    function renderJobApplications(q) {
+      const box = document.getElementById('apps-modal-body');
+      if (!box) return;
+      const term = String(q || '').toLowerCase();
+      const list = (window.__appsList || []).filter(a => !term || [a.name, a.id, a.phone, a.email, a.source, a.stage, a.status].join(' ').toLowerCase().includes(term));
+      if (!list.length) { box.innerHTML = '<div class="p-10 text-center text-sm text-slate-400 font-semibold">No applications found.</div>'; return; }
+
+      const badge = s => {
+        const t = String(s || '').toLowerCase();
+        const c = /hired|joined|accepted|selected|shortlist|approved|offered/.test(t) ? 'emerald'
+                : /reject|declin|revok|cancel|not interested|wrong/.test(t) ? 'rose'
+                : /hold|pipeline|later|pending|new|not answered|not connected/.test(t) ? 'amber' : 'indigo';
+        return '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-' + c + '-50 text-' + c + '-700 border border-' + c + '-100">' + appsEsc(s) + '</span>';
+      };
+
+      box.innerHTML = `
+        <table class="w-full text-left text-sm min-w-[720px]">
+          <thead class="bg-slate-50 sticky top-0 z-10">
+            <tr class="text-[10px] font-black text-[#0B4F6E] uppercase tracking-wider">
+              <th class="px-4 py-2.5">Candidate</th><th class="px-4 py-2.5">Contact</th><th class="px-4 py-2.5">Source</th>
+              <th class="px-4 py-2.5">Applied On</th><th class="px-4 py-2.5">Stage</th><th class="px-4 py-2.5">Status</th><th class="px-4 py-2.5 text-center">Resume</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map(a => `
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-2.5"><div class="font-bold text-slate-800">${appsEsc(a.name)}</div><div class="text-[10px] font-mono font-bold text-indigo-600">${appsEsc(a.id)}</div></td>
+                <td class="px-4 py-2.5 text-xs text-slate-600"><div>${appsEsc(a.phone || '—')}</div><div class="text-[10px] text-slate-400 truncate max-w-[180px]">${appsEsc(a.email || '')}</div></td>
+                <td class="px-4 py-2.5 text-xs font-semibold text-slate-600">${appsEsc(a.source || '—')}</td>
+                <td class="px-4 py-2.5 text-xs text-slate-500 whitespace-nowrap">${appsEsc(a.applied || '—')}</td>
+                <td class="px-4 py-2.5 text-xs font-bold text-slate-700 whitespace-nowrap">${appsEsc(a.stage)}</td>
+                <td class="px-4 py-2.5">${badge(a.status)}</td>
+                <td class="px-4 py-2.5 text-center">${(a.resume && /^https?:/i.test(a.resume)) ? '<a href="' + appsEsc(a.resume) + '" target="_blank" class="text-rose-500 hover:text-rose-700 text-base" title="Open resume">📄</a>' : '<span class="text-slate-300">—</span>'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    // ---------- OFFLINE INTERVIEW: venue dropdown ('Address' sheet, column A) ----------
+    var venueListCache = null, venueListPromise = null;
+
+    function loadVenueList() {
+      if (venueListCache) return Promise.resolve(venueListCache);
+      if (!venueListPromise) {
+        venueListPromise = apiCall('getVenueAddresses', { silent: true })
+          .then(list => { venueListCache = list || []; return venueListCache; })
+          .catch(() => { venueListPromise = null; return []; });
+      }
+      return venueListPromise;
+    }
+
+    function renderVenueSelect(input, list) {
+      const selId = input.id + '-select';
+      let sel = document.getElementById(selId);
+      if (!sel) {
+        sel = document.createElement('select');
+        sel.id = selId;
+        sel.className = input.className.replace(/\bhidden\b/g, '') + ' cursor-pointer';
+        input.parentNode.insertBefore(sel, input);
+        sel.addEventListener('change', function () {
+          if (sel.value === '__other__') { input.value = ''; input.classList.remove('hidden'); input.placeholder = 'Type the venue address...'; input.focus(); }
+          else { input.value = sel.value; input.classList.add('hidden'); }
+        });
+      }
+      sel.innerHTML = '<option value="">-- Select Venue --</option>' +
+        list.map(a => '<option value="' + String(a).replace(/"/g, '&quot;') + '">' + a + '</option>').join('') +
+        '<option value="__other__">✏️ Other (type address)</option>';
+      sel.value = '';
+      input.value = '';
+      sel.classList.remove('hidden');
+      input.classList.add('hidden');
+    }
+
+    function applyVenueDropdown(input, isOffline) {
+      if (!input) return;
+      input.dataset.venueMode = isOffline ? 'offline' : 'online';
+      const sel = document.getElementById(input.id + '-select');
+      if (!isOffline) { if (sel) sel.classList.add('hidden'); input.classList.remove('hidden'); return; }
+      if (venueListCache && venueListCache.length) { renderVenueSelect(input, venueListCache); return; }
+      loadVenueList().then(list => {
+        if (input.dataset.venueMode !== 'offline') return;
+        if (list.length) renderVenueSelect(input, list); else input.classList.remove('hidden');
+      });
+    }
+
+    setTimeout(function () { if (getSession()) loadVenueList(); }, 1500);
+  </script>
+
+  <!-- STEP PAGES -->
+  <?!= include('Step6Calling'); ?>
+  <?!= include('Step7HRInterview'); ?>
+  <?!= include('Step8CEOInterview'); ?>
+  <?!= include('Step9FinalInterview'); ?>
+  <?!= include('Step10FinalDecision'); ?>
+  <?!= include('Step11Onboarding'); ?>
+</body>
+
+</html>

@@ -1,0 +1,420 @@
+<template id="tpl-final-decision">
+  <div class="fade-in space-y-6">
+    <!-- Header Card -->
+    <div class="flex justify-between items-center bg-white px-4 py-2.5 rounded-xl shadow-sm border border-slate-200">
+        <div>
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-wider">
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-100">1. Negotiate CTC</span>
+              <span class="text-slate-300">➔</span>
+              <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">2. Final Decision</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🚀 Metric Cards Section -->
+    <div class="metric-one-row grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Pipeline</p>
+            <h4 id="dec-count-total" class="text-3xl font-black text-slate-800 mt-1">0</h4>
+        </div>
+        <div class="bg-amber-50 p-5 rounded-3xl border border-amber-100 shadow-sm">
+            <p class="text-[10px] font-black text-amber-500 uppercase tracking-widest">Pending Negotiation</p>
+            <h4 id="dec-count-neg" class="text-3xl font-black text-amber-600 mt-1">0</h4>
+        </div>
+        <div class="bg-indigo-50 p-5 rounded-3xl border border-indigo-100 shadow-sm">
+            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Awaiting Decision</p>
+            <h4 id="dec-count-final" class="text-3xl font-black text-indigo-600 mt-1">0</h4>
+        </div>
+    </div>
+
+    <div id="dec-daily-metrics" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+    <!-- 🚀 Filter Bar -->
+    <div class="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+        <div class="flex-1 relative">
+            <input type="text" id="dec-search" oninput="applyDecisionFilters()" placeholder="Search..." 
+                   class="w-full pl-4 pr-4 py-3 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-400 border-b tracking-widest">
+              <tr>
+                  <th class="px-6 py-3">Candidate ID</th>
+                  <th class="px-6 py-3">Name</th>
+                  <th class="px-6 py-3">Designation</th>
+                  <th class="px-6 py-3">Status</th>
+                  <th class="px-6 py-3 text-right">Action</th>
+              </tr>
+          </thead>
+            <tbody id="decision-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <div id="dec-pagination-controls"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="final-decision-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[200] hidden flex items-center justify-center p-2">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col animate-fade-in-up border border-slate-200">
+        <div id="modal-header-bg" class="px-6 py-4 text-white flex justify-between items-center bg-emerald-600">
+            <div>
+                <h3 id="dec-mode-title" class="text-[9px] font-black uppercase tracking-widest opacity-80">Mode</h3>
+                <h3 id="dec-cand-name" class="font-black text-lg">---</h3>
+            </div>
+        </div>
+        <div class="p-6 bg-slate-50/50">
+            <input type="hidden" id="dec-cand-id">
+            <input type="hidden" id="dec-current-mode">
+
+            <!-- 1. NEGOTIATE -->
+            <div id="container-negotiate" class="space-y-4 hidden">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1">Final CTC (LPA) *</label>
+                        <input type="number" step="0.01" id="neg-ctc-input" class="w-full p-2.5 border rounded-xl font-black text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-400 uppercase mb-1">Joining Date *</label>
+                        <input type="date" id="neg-joining-date" class="w-full p-2.5 border rounded-xl font-black text-sm">
+                    </div>
+                </div>
+                <textarea id="neg-remarks" class="w-full p-2.5 border rounded-xl h-20 text-sm" placeholder="Negotiation remarks..."></textarea>
+            </div>
+
+            <!-- 2. DECISION -->
+            <div id="container-decision" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-[9px] font-black text-slate-400 uppercase mb-1">Final Decision *</label>
+                    <select id="final-decision-select" class="w-full p-3 border rounded-xl font-black text-indigo-600 text-sm">
+                      <option value="">-- Select --</option>
+                      <option value="Joined">✅ Proceed to Onboarding</option>
+                      <option value="Declined">⛔ Offer Declined</option>
+                      <option value="Revoked / Cancelled">❌ Offer Revoked</option>
+                  </select>
+                </div>
+                <textarea id="final-decision-remarks" class="w-full p-3 border rounded-xl h-20 text-sm" placeholder="Remarks..."></textarea>
+            </div>
+        </div>
+        <div class="px-6 py-4 bg-white border-t flex justify-end gap-3">
+            <button onclick="closeModal('final-decision-modal')" class="text-xs font-black text-slate-400 uppercase px-4">Cancel</button>
+            <button onclick="processSubmit()" id="btn-submit-dec" class="px-8 py-3 bg-emerald-600 text-white rounded-xl font-black uppercase text-xs">Confirm</button>
+        </div>
+    </div>
+  </div>
+</template>
+
+<script>
+let allDecisionLeads = []; 
+let filteredDecisionLeads = []; 
+let decCurrentPage = 1;     
+let decRowsPerPage = 10;  
+let decSortConfig = { key: null, direction: 'asc' };
+
+/**
+ * 1. MAIN LOAD FUNCTION
+ */
+async function loadFinalDecisionStep() {
+    try {
+        showLoader();
+        decCurrentPage = 1; 
+        
+        const [leads, dailyStats] = await Promise.all([
+            apiCall('getFinalDecisionLeads', currentDashboardFilter),
+            apiCall('getDailyDecisionStats', currentDashboardFilter)
+        ]);
+
+        allDecisionLeads = leads || [];
+        filteredDecisionLeads = [...allDecisionLeads]; 
+
+        updateDecisionMetrics(allDecisionLeads, dailyStats);
+        renderDecisionTable();
+        
+    } catch (e) { 
+        console.error("Decision Load Error:", e);
+    } finally {
+        hideLoader();
+    }
+}
+
+/**
+ * 2: Metric Calculation Logic for Step 9/10
+ */
+function updateDecisionMetrics(leads, dailyStats) {
+    const dailyContainer = document.getElementById('dec-daily-metrics');
+    const isHR = currentUser && currentUser.role !== 'Admin';
+    const prefix = (isHR || (currentDashboardFilter && currentDashboardFilter !== 'All')) ? "Filtered" : "Total";
+
+    const setVal = (id, val) => { const el = document.getElementById(id); if(el) el.innerText = val; };
+    const setLabel = (id, text) => { 
+        const el = document.getElementById(id); 
+        if(el && el.previousElementSibling) el.previousElementSibling.innerText = text; 
+    };
+
+    setVal('dec-count-total', leads.length);
+    setLabel('dec-count-total', prefix + " Pipeline");
+
+    const pendingNeg = leads.filter(l => !l.FinalStatus || l.FinalStatus === "" || l.FinalStatus === "Pending" || l.FinalStatus === "Offer Pending").length;
+    setVal('dec-count-neg', pendingNeg);
+    setLabel('dec-count-neg', prefix + " To Negotiate");
+
+    const awaitingDec = leads.filter(l => l.FinalStatus === "Negotiated" || l.FinalStatus === "Offer Sent" || l.FinalStatus === "Offered").length;
+    setVal('dec-count-final', awaitingDec);
+    setLabel('dec-count-final', prefix + " Awaiting Reply");
+
+    if (dailyContainer && dailyStats) {
+        const hireRate = dailyStats.processed > 0 
+            ? Math.round((dailyStats.hired / dailyStats.processed) * 100) 
+            : 0;
+
+        dailyContainer.innerHTML = `
+            <div class="bg-indigo-600 p-4 rounded-2xl shadow-lg transition-all hover:scale-105">
+                <p class="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Planned Decisions</p>
+                <h4 class="text-2xl font-black text-white">${dailyStats.planned || 0}</h4>
+            </div>
+            <div class="bg-emerald-600 p-4 rounded-2xl shadow-lg transition-all hover:scale-105">
+                <p class="text-[10px] font-black text-emerald-100 uppercase tracking-widest">Decisions Made</p>
+                <h4 class="text-2xl font-black text-white">${dailyStats.processed || 0}</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Total Hired Today</p>
+                <h4 class="text-2xl font-black text-slate-700">${dailyStats.hired || 0}</h4>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">Hiring Success %</p>
+                <h4 class="text-2xl font-black text-indigo-700">${hireRate}%</h4>
+            </div>
+        `;
+    }
+}
+
+/**
+ * 3. FILTERING LOGIC
+ */
+function applyDecisionFilters() {
+    const searchTerm = document.getElementById('dec-search').value.toLowerCase();
+    const modeFilter = document.getElementById('dec-filter-status').value;
+
+    decCurrentPage = 1; 
+
+    filteredDecisionLeads = allDecisionLeads.filter(l => {
+        const matchesSearch = l.Name.toLowerCase().includes(searchTerm) || 
+                              l.Lead_ID.toLowerCase().includes(searchTerm) ||
+                              l.Position.toLowerCase().includes(searchTerm);
+        
+        let matchesMode = true;
+        if (modeFilter === 'NEGOTIATE') matchesMode = (!l.FinalStatus || l.FinalStatus === "" || l.FinalStatus === "Pending" || l.FinalStatus === "Offer Pending");
+        if (modeFilter === 'DECISION') matchesMode = (l.FinalStatus === "Negotiated" || l.FinalStatus === "Offer Sent" || l.FinalStatus === "Offered");
+
+        return matchesSearch && matchesMode;
+    });
+
+    renderDecisionTable();
+}
+
+/**
+ * 4. TABLE RENDERING
+ */
+function renderDecisionTable() {
+    const tbody = document.getElementById('decision-tbody');
+    if(!tbody) return;
+
+    let leads = [...filteredDecisionLeads]; 
+
+    if (decSortConfig.key) {
+        leads.sort((a, b) => {
+            let valA = (a[decSortConfig.key] || '').toString().toLowerCase();
+            let valB = (b[decSortConfig.key] || '').toString().toLowerCase();
+            if (valA < valB) return decSortConfig.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return decSortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }
+
+    if (leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-12 text-center text-slate-400 font-bold italic">No candidates matching criteria.</td></tr>`;
+        updateDecisionPaginationUI(0);
+        return;
+    }
+
+    const totalPages = Math.ceil(leads.length / decRowsPerPage);
+    const startIndex = (decCurrentPage - 1) * decRowsPerPage;
+    const paginatedLeads = leads.slice(startIndex, startIndex + decRowsPerPage);
+
+    tbody.innerHTML = paginatedLeads.map(l => {
+        let btnLabel = "Negotiate";
+        let btnClass = "bg-amber-500 hover:bg-amber-600";
+        let mode = "NEGOTIATE";
+        let displayStatus = l.FinalStatus || "Pending";
+
+        if (l.FinalStatus === "Negotiated" || l.FinalStatus === "Offer Sent" || l.FinalStatus === "Offered") { 
+            btnLabel = "Final Decision"; 
+            btnClass = "bg-indigo-600 hover:bg-indigo-700"; 
+            mode = "DECISION"; 
+        }
+
+        return `
+        <tr class="hover:bg-slate-50 transition-colors border-b border-slate-50">
+            <td class="px-6 py-5 font-black text-indigo-600 font-mono text-xs">${l.Lead_ID}</td>
+            <td class="px-6 py-5 font-black text-slate-800 text-sm">${l.Name}</td>
+            <td class="px-6 py-5 text-xs font-bold text-slate-500 uppercase">${l.Position || '-'}</td>
+            <td class="px-6 py-5"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase border border-slate-200 bg-slate-100 text-slate-500">${displayStatus}</span></td>
+            <td class="px-6 py-5 text-right">
+                <button onclick='openDynamicModal(${JSON.stringify(l).replace(/'/g, "\\'")}, "${mode}")' class="${btnClass} text-white px-6 py-2 rounded-xl text-[10px] font-black transition shadow-md uppercase tracking-widest">${btnLabel}</button>
+            </td>
+        </tr>`;
+    }).join('');
+
+    updateDecisionPaginationUI(totalPages);
+}
+
+function updateDecisionPaginationUI(totalPages) {
+    let container = document.getElementById('dec-pagination-controls');
+    if(!container) return;
+
+    container.innerHTML = `
+      <div class="px-8 py-4 bg-slate-50 border-t flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                Page ${decCurrentPage} of ${totalPages || 1} <span class="text-slate-300 ml-2">(${filteredDecisionLeads.length} Records)</span>
+            </div>
+            <select onchange="updateDecRowsPerPage(this.value)" class="text-[10px] font-black uppercase bg-white border border-slate-200 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-emerald-500">
+                <option value="10" ${decRowsPerPage === 10 ? 'selected' : ''}>10 / Page</option>
+                <option value="25" ${decRowsPerPage === 25 ? 'selected' : ''}>25 / Page</option>
+                <option value="50" ${decRowsPerPage === 50 ? 'selected' : ''}>50 / Page</option>
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="changeDecisionPage(-1)" ${decCurrentPage === 1 ? 'disabled' : ''} 
+                class="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                Previous
+            </button>
+            <button onclick="changeDecisionPage(1)" ${decCurrentPage >= totalPages ? 'disabled' : ''} 
+                class="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-indigo-600 text-white rounded-lg hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed shadow-md transition-all">
+                Next
+            </button>
+        </div>
+      </div>
+    `;
+}
+
+function changeDecisionPage(step) {
+    decCurrentPage += step;
+    renderDecisionTable();
+    const tableWrapper = document.getElementById('decision-tbody').closest('.overflow-hidden');
+    if(tableWrapper) tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function handleDecSort(key) {
+    if (decSortConfig.key === key) {
+        decSortConfig.direction = decSortConfig.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+        decSortConfig.key = key;
+        decSortConfig.direction = 'asc';
+    }
+    renderDecisionTable();
+}
+
+function updateDecRowsPerPage(val) {
+    decRowsPerPage = parseInt(val);
+    decCurrentPage = 1;
+    renderDecisionTable();
+}
+
+/**
+ * 5. DYNAMIC MODAL ROUTING LOGIC
+ */
+function openDynamicModal(l, mode) {
+    const header = document.getElementById('modal-header-bg');
+    const title = document.getElementById('dec-mode-title');
+    const btnSubmit = document.getElementById('btn-submit-dec');
+    
+    // Hide all containers initially
+    document.getElementById('container-negotiate').classList.add('hidden');
+    document.getElementById('container-decision').classList.add('hidden');
+
+    // Global fields
+    document.getElementById('dec-cand-id').value = l.Lead_ID;
+    document.getElementById('dec-cand-name').innerText = l.Name;
+    document.getElementById('dec-current-mode').value = mode;
+
+    if (mode === 'NEGOTIATE') {
+        header.className = "px-6 py-4 text-white flex justify-between items-center bg-amber-500 flex-shrink-0";
+        title.innerText = "Mode: Negotiation";
+        btnSubmit.innerText = "Save Negotiation";
+        btnSubmit.className = "px-8 py-3 bg-amber-500 text-white rounded-xl font-black shadow-md uppercase tracking-widest hover:bg-amber-600";
+        
+        document.getElementById('container-negotiate').classList.remove('hidden');
+        
+        document.getElementById('neg-ctc-input').value = l.FinalCTC || l.OfferCTC || "";
+        document.getElementById('neg-joining-date').value = l.JoiningDate || "";
+        document.getElementById('neg-remarks').value = "";
+    } 
+    else if (mode === 'DECISION') {
+        header.className = "px-6 py-4 text-white flex justify-between items-center bg-indigo-600 flex-shrink-0";
+        title.innerText = "Mode: Final Decision";
+        btnSubmit.innerText = "Confirm Decision";
+        btnSubmit.className = "px-8 py-3 bg-indigo-600 text-white rounded-xl font-black shadow-md uppercase tracking-widest hover:bg-violet-600";
+        
+        document.getElementById('container-decision').classList.remove('hidden');
+        document.getElementById('final-decision-select').value = "";
+        document.getElementById('final-decision-remarks').value = "";
+    }
+
+    openModal('final-decision-modal');
+}
+
+/**
+ * 6. SUBMIT TO BACKEND LOGIC
+ */
+async function processSubmit() {
+    const mode = document.getElementById('dec-current-mode').value;
+    const btn = document.getElementById('btn-submit-dec');
+    const originalText = btn.innerHTML;
+    
+    btn.disabled = true; 
+    btn.innerHTML = `<span class="animate-pulse">Processing...</span>`;
+
+    let payload = {
+        candidateId: document.getElementById('dec-cand-id').value,
+        candidateName: document.getElementById('dec-cand-name').innerText,
+        mode: mode
+    };
+
+    if (mode === 'NEGOTIATE') {
+        payload.status = 'Negotiated';
+        payload.ctc = document.getElementById('neg-ctc-input').value;
+        payload.joiningDate = document.getElementById('neg-joining-date').value;
+        payload.remarks = document.getElementById('neg-remarks').value;
+        
+        if(!payload.ctc || !payload.joiningDate) {
+            btn.disabled = false; btn.innerHTML = originalText;
+            return toast("CTC and Joining Date are required for Negotiation", "error");
+        }
+    } 
+    else if (mode === 'DECISION') {
+        // mode should be "STATUS" to match Code.gs logic
+        payload.mode = "STATUS"; 
+        payload.status = document.getElementById('final-decision-select').value;
+        payload.remarks = document.getElementById('final-decision-remarks').value;
+        if(!payload.status) {
+            btn.disabled = false; btn.innerHTML = originalText;
+            return toast("Please select a final decision status", "error");
+        }
+    }
+
+    try {
+        const res = await apiCall('submitFinalDecisionResult', payload);
+        toast(res.message); 
+        closeModal('final-decision-modal'); 
+        await loadFinalDecisionStep();
+        if(typeof refreshData === 'function') refreshData();
+    } catch (err) { 
+        toast("Error: " + err, "error"); 
+    } finally { 
+        btn.disabled = false; 
+        btn.innerHTML = originalText; 
+    }
+}
+</script>

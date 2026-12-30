@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 20%, #0B4F6E 0%, #0B4F6E 45%, #062A40 100%); }
+    .w-16 {
+    width: 6rem;
+}
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+  <div class="w-full max-w-sm">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl border-t-4 border-[#0E7FA0]">
+      <div class="text-center mb-8">
+        <img src="https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png" class="mx-auto h-16 w-auto p-2 bg-white rounded-2xl shadow-md border border-slate-100" alt="VIBGYOR Logo">
+        <p class="text-[#0B4F6E] text-sm font-black tracking-wide mt-3">VIBGYOR Poly Additives</p>
+        <p class="text-slate-400 text-[10px] uppercase mt-1">HR Management Portal Login</p>
+      </div>
+      
+      <h2 class="text-xl font-bold text-slate-800 mb-6">Sign In</h2>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Email</label>
+            <input type="email" id="email" required 
+              class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:ring-2 focus:ring-[#0E7FA0]/20 focus:border-[#0E7FA0] transition-all text-sm font-medium"
+              placeholder="admin@example.com">
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1 ml-1">Password</label>
+            <input type="password" id="password" required 
+              class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 outline-none focus:ring-2 focus:ring-[#0E7FA0]/20 focus:border-[#0E7FA0] transition-all text-sm font-medium"
+              placeholder="••••••••">
+          </div>
+        </div>
+
+        <div id="error" class="hidden mt-4 p-3 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold border border-red-100"></div>
+
+        <button type="submit" id="btn" 
+          class="w-full mt-8 bg-gradient-to-r from-[#0B4F6E] via-[#0B4F6E] to-[#0E7FA0] hover:opacity-90 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all uppercase text-xs tracking-widest">
+          Login to Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+   
+    function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn');
+      const msg = document.getElementById('error');
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+
+      msg.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">Authenticating...</span>`;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            // 1. Create the session object to be passed in the URL.
+            const sessionData = {
+              user: res.user,
+              exp: res.exp
+            };
+
+            // 2. Base64-encode the session data to make it URL-safe.
+            const encodedSession = btoa(JSON.stringify(sessionData));
+
+            // 3. Update the UI to show success.
+            btn.classList.add('hidden');
+            msg.className = "mt-4 p-4 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex flex-col items-center gap-3";
+            msg.classList.remove('hidden');
+
+            // 4. Fetch the base URL and add the session hash to it.
+            google.script.run.withSuccessHandler(function(url) {
+              // The final URL will look like ".../dev#session=ENCODED_DATA"
+              const finalUrl = url + '#session=' + encodedSession;
+
+              msg.innerHTML = `
+                <div class="text-center">
+                  <p class="font-bold text-sm mb-2">Login Successful!</p>
+                  <a href="${finalUrl}" target="_top" 
+                    class="inline-block bg-emerald-600 text-white px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-emerald-700 shadow-md transition-all">
+                    Click here to enter Dashboard
+                  </a>
+                  <p class="text-[9px] text-slate-400 mt-2 italic">Please click the button to proceed.</p>
+                </div>
+              `;
+
+              // Optional: This automatic redirect will likely be blocked by the browser and cause a console error,
+              // but the user can still click the button above, which is the reliable method.
+              window.open(finalUrl, '_top');
+
+            }).getScriptUrl();
+
+          } else {
+            btn.disabled = false;
+            btn.innerHTML = 'Login to Dashboard';
+            msg.innerText = res.message;
+            msg.classList.remove('hidden');
+          }
+        })
+        .processLogin(email, pass);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,680 @@
+<template id="tpl-ceo-interview">
+  <div class="fade-in space-y-6">
+    <!-- Metric Cards Section -->
+    <div class="metric-one-row grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
+    <div class="contents">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-xs">Total Candidates</p>
+            <h4 id="ceo-count-total" class="text-3xl font-black text-slate-800 mt-1">0</h4>
+            <p class="text-[9px] text-slate-400 mt-2 font-bold uppercase">Active in Pipeline</p>
+        </div>
+        <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 shadow-sm">
+            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest text-xs">Pending Schedule</p>
+            <h4 id="ceo-count-pending-sch" class="text-3xl font-black text-indigo-600 mt-1">0</h4>
+            <p class="text-[9px] text-indigo-400 mt-2 font-bold uppercase">Logistics Required</p>
+        </div>
+        <div class="bg-emerald-50 p-5 rounded-2xl border border-emerald-100 shadow-sm">
+            <p class="text-[10px] font-black text-emerald-500 uppercase tracking-widest text-xs">Awaiting Decision</p>
+            <h4 id="ceo-count-awaiting-dec" class="text-3xl font-black text-emerald-600 mt-1">0</h4>
+            <p class="text-[9px] text-emerald-500 mt-2 font-bold uppercase">Interview Done</p>
+        </div>
+    </div>
+
+    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b pb-2 pt-2">Today's Interview Activity</h4>
+    <div id="ceo-daily-metrics" class="contents">
+        <!-- Daily metrics injected by JS -->
+    </div>
+    </div> <!-- /metric-one-row -->
+
+    <!-- 📅 CALENDAR SECTION (toggle) -->
+    <div class="flex justify-end">
+      <button type="button" class="cal-toggle-btn" onclick="toggleStepCalendar('ceo-cal-wrap', this)">📅 Show Calendar</button>
+    </div>
+    <div id="ceo-cal-wrap" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-6 border-b bg-slate-50 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002-2z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-slate-800 leading-tight">Management Interview Calendar</h3>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest" id="cal-month-label-ceo">Month Year</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                <button onclick="changeCEOMonth(-1)" class="p-2 hover:bg-slate-100 rounded-lg transition-all text-slate-600"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg></button>
+                <button onclick="goToCEOToday()" class="px-4 py-1.5 text-[10px] font-black uppercase tracking-widest text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">Today</button>
+                <button onclick="changeCEOMonth(1)" class="p-2 hover:bg-slate-100 rounded-lg transition-all text-slate-600"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>
+            </div>
+        </div>
+        
+        <!-- Calendar Grid -->
+        <div class="grid grid-cols-7 bg-slate-200 gap-px border-b border-slate-200">
+            <template id="cal-day-header-ceo">
+                <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">DAY</div>
+            </template>
+        </div>
+
+        <div class="grid grid-cols-7 bg-slate-200 gap-px border-b border-slate-200">
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Sun</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Mon</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Tue</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Wed</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Thu</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Fri</div>
+            <div class="bg-slate-50 py-3 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest">Sat</div>
+        </div>
+
+        <div id="calendar-grid-ceo" class="grid grid-cols-7 bg-slate-200 gap-px">
+            <!-- Days injected here -->
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex-1 relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                <i class="fas fa-search text-sm"></i>
+            </span>
+            <input type="text" id="ceo-search" oninput="applyCEOFilters()" 
+                   placeholder="Search by Name or Lead ID..." 
+                   class="w-full pl-11 pr-4 py-3 bg-slate-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition-all outline-none">
+        </div>
+        <div class="md:w-64">
+            <select id="ceo-filter-status" onchange="applyCEOFilters()" 
+                    class="w-full px-4 py-3 bg-slate-50 border-none rounded-xl text-sm font-bold text-slate-600 focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer">
+                <option value="ALL">All Action Statuses</option>
+                <option value="PENDING">Pending Schedule</option>
+                <option value="DONE">Interview Done (Action Needed)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Table (Updated with Pagination Container) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 text-[10px] uppercase font-black text-slate-400 border-b tracking-widest">
+              <tr>
+                  <th class="px-6 py-3 cursor-pointer hover:text-indigo-600 transition-colors" onclick="handleCEOSort('Lead_ID')">Candidate ID ↕</th>
+                  <th class="px-6 py-3 cursor-pointer hover:text-indigo-600 transition-colors" onclick="handleCEOSort('Name')">Name ↕</th>
+                  <th class="px-6 py-3 cursor-pointer hover:text-indigo-600 transition-colors" onclick="handleCEOSort('InterviewDate')">Interview Date & Time ↕</th>
+                  <th class="px-6 py-3 text-center cursor-pointer hover:text-indigo-600 transition-colors" onclick="handleCEOSort('ScheduleStatus')">Schedule ↕</th>
+                  <th class="px-6 py-3 text-center cursor-pointer hover:text-indigo-600 transition-colors" onclick="handleCEOSort('DecisionStatus')">Decision ↕</th>
+                  <th class="px-6 py-3 text-right">Action</th>
+              </tr>
+          </thead>
+            <tbody id="ceo-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+        <!-- Pagination UI -->
+        <div id="ceo-pagination-controls"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE Management Interview MODAL -->
+  <div id="modal-sch-ceo" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[200] hidden flex items-center justify-center p-2">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[95vh] flex flex-col overflow-hidden animate-fade-in-up border border-indigo-100">
+        <div class="px-6 py-4 border-b flex justify-between items-center bg-white flex-shrink-0">
+            <h3 class="text-lg font-black text-slate-800">Schedule Management Interview</h3>
+            <button onclick="closeModal('modal-sch-ceo')" class="text-slate-400 hover:text-indigo-600 transition-all p-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+            <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                <p class="text-[9px] text-indigo-400 font-black uppercase mb-0.5">Target Candidate</p>
+                <p id="sch-ceo-name" class="text-indigo-700 font-black text-base"></p>
+            </div>
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest ml-1">Interviewer / Panel Name</label>
+                <input type="text" id="ceo-panel-val" placeholder="e.g. Managing Director" class="w-full p-2.5 border border-slate-200 rounded-xl font-bold bg-slate-50 outline-none focus:border-indigo-500 transition-all text-sm">
+            </div>
+            <!-- SEGMENTED FORMAT TOGGLE BUTTONS -->
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest ml-1">Interview Format</label>
+                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="btn-mode-offline-ceo" onclick="setCEOInterviewMode('offline')" class="flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all">Offline</button>
+                    <button type="button" id="btn-mode-online-ceo" onclick="setCEOInterviewMode('online')" class="flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all">Online</button>
+                </div>
+            </div>
+            
+            <!-- DYNAMIC VALUE FIELD (Swaps dynamically on Toggle) -->
+            <div>
+                <label id="ceo-location-label" class="block text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest ml-1">Office Address / Venue</label>
+                <input type="text" id="ceo-meet-link-val" placeholder="Enter physical office address..." class="w-full p-2.5 border border-slate-200 rounded-xl font-bold bg-slate-50 outline-none focus:border-indigo-500 transition-all text-sm">
+            </div>
+
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest ml-1">Date & Time</label>
+                <input type="datetime-local" id="ceo-date-val" class="w-full p-2.5 border border-slate-200 rounded-xl font-bold bg-slate-50 outline-none focus:border-indigo-500 transition-all text-sm">
+            </div>
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 tracking-widest ml-1">Instructions (Email Body)</label>
+                <textarea id="ceo-sch-remarks" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 resize-none h-20 outline-none focus:border-indigo-500 text-sm" placeholder="Candidate instructions..."></textarea>
+            </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t flex-shrink-0">
+            <button onclick="submitSchCEO()" id="btn-do-sch-ceo" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-black shadow-lg hover:bg-violet-600 transition-all uppercase tracking-widest text-xs">Send Interview Invite</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- DECISION Management Interview MODAL -->
+  <div id="modal-act-ceo" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[210] hidden flex items-center justify-center p-2">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[95vh] flex flex-col overflow-hidden animate-fade-in-up border border-emerald-100">
+        <div class="px-6 py-4 bg-white border-b flex justify-between items-center flex-shrink-0">
+            <div><h3 class="text-lg font-black text-slate-800">Interview Decision</h3><p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Management-Level Round Outcome</p></div>
+            <button onclick="closeModal('modal-act-ceo')" class="text-slate-400 hover:text-rose-500 transition-all p-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex justify-between items-center">
+                <div><p class="text-[9px] text-slate-400 font-black uppercase mb-0.5">Candidate</p><p id="act-ceo-name" class="text-slate-800 font-black text-sm"></p></div>
+                <div class="text-right"><p class="text-[9px] text-slate-400 font-black uppercase mb-0.5">Interview Time</p><p id="act-ceo-date-display" class="text-emerald-600 font-black text-xs"></p></div>
+            </div>
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">Outcome Status</label>
+                <!-- Added onchange event handler -->
+                <select id="ceo-dec-status" onchange="toggleCEOScoreRequiredIndicator()" class="w-full p-2.5 border border-slate-200 rounded-xl font-bold bg-white outline-none focus:border-emerald-500 text-sm">
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="On-Hold">On-Hold</option>
+                    <option value="Pipeline">Pipeline</option>
+                </select>
+            </div>
+            
+            <!-- Management Interview Score (hidden: MOM says no scoring) -->
+            <div class="hidden">
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">
+                    Management Interview Score <span id="score-required-star-ceo" class="text-rose-500">*</span>
+                </label>
+                <input type="number" id="ceo-dec-score" placeholder="e.g. 90" min="0" max="100" class="w-full p-2.5 border border-slate-200 rounded-xl font-bold bg-slate-50 outline-none focus:border-emerald-500 text-sm">
+            </div>
+
+            <div>
+                <label class="block text-[9px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">Performance Feedback (optional)</label>
+                <textarea id="ceo-dec-remarks" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 h-28 outline-none focus:border-emerald-500 resize-none text-sm font-medium" placeholder="Optional feedback..."></textarea>
+            </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t flex justify-between items-center flex-shrink-0">
+            <button onclick="closeModal('modal-act-ceo')" class="text-xs font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest">Cancel</button>
+            <button onclick="submitDecCEO()" id="btn-do-dec-ceo" class="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black shadow-lg hover:bg-violet-600 transition-all uppercase tracking-widest text-xs">Submit Decision</button>
+        </div>
+    </div>
+  </div>
+</template>
+
+<script>
+let curCEOLead = null;
+let allCEOLeads = []; 
+let filteredCEOLeads = []; 
+let ceoCurrentPage = 1;     
+let ceoRowsPerPage = 10;  
+let ceoSortConfig = { key: null, direction: 'asc' };
+
+/**
+ * Calendar Logic Variables
+ */
+let currentCalDateCEO = new Date();
+let calendarEventsCEO = [];
+
+/**
+ * 1. MAIN LOAD FUNCTION
+ */
+async function loadCEOInterviewStep() {
+    try {
+        showLoader();
+        ceoCurrentPage = 1;
+        
+        const [leads, dailyStats, calEvents] = await Promise.all([
+            apiCall('getCEOInterviewLeads', currentDashboardFilter),
+            apiCall('getDailyCEOStats', currentDashboardFilter),
+            apiCall('getCEOInterviewCalendarEvents')
+        ]);
+        
+        allCEOLeads = leads || [];
+        filteredCEOLeads = [...allCEOLeads];
+        
+        updateCEOMetrics(allCEOLeads, dailyStats);
+        renderCEOTable();
+
+        calendarEventsCEO = calEvents || [];
+        renderCEOCalendar();
+        
+    } catch (e) { 
+        console.error("Management Interview Load Error:", e);
+    } finally {
+        hideLoader();
+    }
+}
+
+/**
+ * 2. UPDATED METRIC CARDS LOGIC
+ */
+function updateCEOMetrics(leads, dailyStats) {
+    const isHR = currentUser && currentUser.role !== 'Admin';
+    const prefix = (isHR || (currentDashboardFilter && currentDashboardFilter !== 'All')) ? "Filtered" : "Total";
+
+    const elTotal = document.getElementById('ceo-count-total');
+    const elPending = document.getElementById('ceo-count-pending-sch');
+    const elAwaiting = document.getElementById('ceo-count-awaiting-dec');
+    const dailyContainer = document.getElementById('ceo-daily-metrics');
+
+    if (elTotal) {
+        elTotal.innerText = leads.length;
+        elTotal.previousElementSibling.innerText = prefix + " Candidates";
+    }
+    if (elPending) {
+        const pendingCount = leads.filter(l => l.ScheduleStatus !== 'Scheduled' && l.ScheduleStatus !== 'Done').length;
+        elPending.innerText = pendingCount;
+        elPending.previousElementSibling.innerText = prefix + " Pending Schedule";
+    }
+    if (elAwaiting) {
+        const awaitingCount = leads.filter(l => l.ScheduleStatus === 'Done').length;
+        elAwaiting.innerText = awaitingCount;
+        elAwaiting.previousElementSibling.innerText = prefix + " Awaiting Decision";
+    }
+
+    if (dailyContainer && dailyStats) {
+        const selectionRate = dailyStats.conducted > 0 
+            ? Math.round((dailyStats.selected / dailyStats.conducted) * 100) 
+            : 0;
+
+        dailyContainer.innerHTML = `
+            <div class="bg-indigo-600 p-4 rounded-2xl shadow-lg transition-all hover:scale-105">
+                <p class="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Planned Today</p>
+                <p class="text-2xl font-black text-white">${dailyStats.planned || 0}</p>
+            </div>
+            <div class="bg-emerald-600 p-4 rounded-2xl shadow-lg transition-all hover:scale-105">
+                <p class="text-[10px] font-black text-emerald-100 uppercase tracking-widest">Actually Conducted</p>
+                <p class="text-2xl font-black text-white">${dailyStats.conducted || 0}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p class="text-[10px] font-black text-emerald-500 uppercase tracking-widest">Selected Today</p>
+                <p class="text-2xl font-black text-slate-700">${dailyStats.selected || 0}</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">Selection Rate %</p>
+                <p class="text-2xl font-black text-indigo-700">${selectionRate}%</p>
+            </div>
+        `;
+    }
+}
+
+/**
+ * 3. FILTERING LOGIC
+ */
+function applyCEOFilters() {
+    const searchTerm = document.getElementById('ceo-search').value.toLowerCase();
+    const statusFilter = document.getElementById('ceo-filter-status').value;
+
+    ceoCurrentPage = 1;
+
+    filteredCEOLeads = allCEOLeads.filter(l => {
+        const matchesSearch = l.Name.toLowerCase().includes(searchTerm) || 
+                              l.Lead_ID.toLowerCase().includes(searchTerm);
+        
+        let matchesStatus = true;
+        if (statusFilter === 'PENDING') matchesStatus = (l.ScheduleStatus !== 'Scheduled' && l.ScheduleStatus !== 'Done');
+        if (statusFilter === 'DONE') matchesStatus = (l.ScheduleStatus === 'Scheduled' || l.ScheduleStatus === 'Done');
+
+        return matchesSearch && matchesStatus;
+    });
+
+    renderCEOTable();
+}
+
+/**
+ * 4. TABLE RENDERING
+ */
+function renderCEOTable() {
+    const tbody = document.getElementById('ceo-tbody');
+    if(!tbody) return;
+
+    let leads = [...filteredCEOLeads];
+
+    if (ceoSortConfig.key) {
+        leads.sort((a, b) => {
+            let valA = (a[ceoSortConfig.key] || '').toString().toLowerCase();
+            let valB = (b[ceoSortConfig.key] || '').toString().toLowerCase();
+            if (valA < valB) return ceoSortConfig.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return ceoSortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }
+
+    if (leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-12 text-center text-slate-400 font-bold italic text-sm">No matching candidates found.</td></tr>`;
+        updateCEOPaginationUI(0);
+        return;
+    }
+
+    const totalPages = Math.ceil(leads.length / ceoRowsPerPage);
+    const startIndex = (ceoCurrentPage - 1) * ceoRowsPerPage;
+    const paginatedLeads = leads.slice(startIndex, startIndex + ceoRowsPerPage);
+
+    tbody.innerHTML = paginatedLeads.map(l => {
+        const isScheduledOrDone = (l.ScheduleStatus === 'Scheduled' || l.ScheduleStatus === 'Done');
+        const statusClass = isScheduledOrDone ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-slate-50 text-slate-400 border-slate-100';
+        return `
+        <tr class="hover:bg-indigo-50/30 transition-colors group">
+            <td class="px-6 py-5 font-black text-indigo-600 font-mono text-xs">${l.Lead_ID}</td>
+            <td class="px-6 py-5 font-black text-slate-800 text-sm">${l.Name}</td>
+            <td class="px-6 py-5"><div class="text-[11px] font-bold text-slate-500">${l.InterviewDate}</div></td>
+            <td class="px-6 py-5 text-center"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase border ${statusClass}">${l.ScheduleStatus}</span></td>
+            <td class="px-6 py-5 text-center"><span class="px-3 py-1 rounded-full text-[9px] font-black uppercase border bg-slate-50 text-slate-400">${l.DecisionStatus}</span></td>
+            <td class="px-6 py-5 text-right">
+                <div class="flex justify-end gap-2">
+                    ${!isScheduledOrDone
+                        ? `<button onclick='openSchCEOModal(${JSON.stringify(l)})' class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Schedule</button>`
+                        : `<button onclick='openActCEOModal(${JSON.stringify(l)})' class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Action</button>`}
+                    <button onclick="openSkipMgmtModal('${l.Lead_ID}')" class="bg-amber-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Skip</button>
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    updateCEOPaginationUI(totalPages);
+}
+
+/**
+ * 5. PAGINATION UI CONTROLS
+ */
+function updateCEOPaginationUI(totalPages) {
+    let container = document.getElementById('ceo-pagination-controls');
+    if(!container) return;
+
+    container.innerHTML = `
+      <div class="px-6 py-4 bg-slate-50 border-t flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <div class="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                Page ${ceoCurrentPage} of ${totalPages || 1} <span class="text-slate-300 ml-2">(${filteredCEOLeads.length} Records)</span>
+            </div>
+            <select onchange="updateceoRowsPerPage(this.value)" class="text-[10px] font-black uppercase bg-white border border-slate-200 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-indigo-500">
+                <option value="10" ${ceoRowsPerPage === 10 ? 'selected' : ''}>10 / Page</option>
+                <option value="25" ${ceoRowsPerPage === 25 ? 'selected' : ''}>25 / Page</option>
+                <option value="50" ${ceoRowsPerPage === 50 ? 'selected' : ''}>50 / Page</option>
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="changeCEOPage(-1)" ${ceoCurrentPage === 1 ? 'disabled' : ''} 
+                class="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                Previous
+            </button>
+            <button onclick="changeCEOPage(1)" ${ceoCurrentPage >= totalPages ? 'disabled' : ''} 
+                class="px-4 py-2 text-[10px] font-black uppercase tracking-widest bg-indigo-600 text-white rounded-lg hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed shadow-md transition-all">
+                Next
+            </button>
+        </div>
+      </div>
+    `;
+}
+
+function changeCEOPage(step) {
+    ceoCurrentPage += step;
+    renderCEOTable();
+    const tableWrapper = document.getElementById('ceo-tbody').closest('.overflow-hidden');
+    if(tableWrapper) tableWrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/**
+ * 1. DYNAMIC TOGGLE ADAPTER
+ */
+function setCEOInterviewMode(mode) {
+    const btnOffline = document.getElementById('btn-mode-offline-ceo');
+    const btnOnline = document.getElementById('btn-mode-online-ceo');
+    const label = document.getElementById('ceo-location-label');
+    const input = document.getElementById('ceo-meet-link-val');
+    
+    if (!btnOffline || !btnOnline || !label || !input) return;
+    
+    input.value = ""; 
+    
+    if (mode === 'offline') {
+        btnOffline.className = "flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all bg-white text-indigo-600 shadow-sm";
+        btnOnline.className = "flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all text-slate-500 hover:text-slate-700";
+        label.innerText = "Office Address / Venue";
+        input.placeholder = "Enter physical office address...";
+        
+        // APPLY DROPDOWN
+        if (typeof applyVenueDropdown === 'function') applyVenueDropdown(input, true);
+    } else {
+        btnOffline.className = "flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all text-slate-500 hover:text-slate-700";
+        btnOnline.className = "flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg transition-all bg-white text-indigo-600 shadow-sm";
+        label.innerText = "Meeting Link (Manual or Auto)";
+        input.placeholder = "Paste link or leave blank for Meet";
+        
+        // REMOVE DROPDOWN & SHOW NORMAL TEXT BOX
+        if (typeof applyVenueDropdown === 'function') applyVenueDropdown(input, false);
+    }
+}
+
+/**
+ * 2. OPEN SCHEDULING MODAL
+ */
+function openSchCEOModal(lead) {
+    curCEOLead = lead;
+    document.getElementById('sch-ceo-name').innerText = lead.Name;
+    document.getElementById('ceo-panel-val').value = "";
+    document.getElementById('ceo-date-val').value = ""; 
+    document.getElementById('ceo-sch-remarks').value = "";
+    
+    setCEOInterviewMode('offline');
+    
+    // Yaha par dropdown call add kiya gaya hai
+    if (typeof applyVenueDropdown === 'function') {
+        applyVenueDropdown(document.getElementById('ceo-meet-link-val'), true);
+    }
+    
+    openModal('modal-sch-ceo');
+} 
+
+/**
+ * Toggles the red asterisk indicator on the UI score field
+ */
+function toggleCEOScoreRequiredIndicator() {
+    const status = document.getElementById('ceo-dec-status').value;
+    const star = document.getElementById('score-required-star-ceo');
+    if (!star) return;
+
+    if (['Selected', 'Pipeline', 'On-Hold'].includes(status)) {
+        star.classList.remove('hidden');
+    } else {
+        star.classList.add('hidden');
+    }
+}
+
+/**
+ * Reset and open the Decision Modal
+ */
+function openActCEOModal(lead) {
+    curCEOLead = lead;
+    document.getElementById('act-ceo-name').innerText = lead.Name;
+    document.getElementById('act-ceo-date-display').innerText = lead.InterviewDate; 
+    document.getElementById('ceo-dec-remarks').value = "";
+    
+    document.getElementById('ceo-dec-status').value = "Selected";
+    document.getElementById('ceo-dec-score').value = "";
+    
+    toggleCEOScoreRequiredIndicator();
+    openModal('modal-act-ceo');
+}
+
+/**
+ * 3. SUBMIT SCHEDULING FORM
+ */
+async function submitSchCEO() {
+    const dateInput = document.getElementById('ceo-date-val').value;
+    const panel = document.getElementById('ceo-panel-val').value;
+    const locationInput = document.getElementById('ceo-meet-link-val').value;
+    
+    const isOffline = document.getElementById('btn-mode-offline-ceo').classList.contains('bg-white');
+    const mode = isOffline ? 'offline' : 'online';
+    
+    if (!dateInput || !panel) return toast("Date and Panel are required", "error");
+    if (isOffline && !locationInput.trim()) return toast("Office Address / Venue is required for Offline interviews", "error");
+
+    const btn = document.getElementById('btn-do-sch-ceo');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="animate-spin mr-2 inline-block">↻</span> PROCESSING...`;
+    
+    const payload = { 
+        candidateId: curCEOLead.Lead_ID, 
+        panel: panel, 
+        date: dateInput, 
+        mode: mode,
+        locationVal: locationInput, 
+        remarks: document.getElementById('ceo-sch-remarks').value 
+    };
+    
+    try {
+        const res = await apiCall('scheduleCEOInterview', payload);
+        toast(res.message); 
+        closeModal('modal-sch-ceo'); 
+        await loadCEOInterviewStep(); 
+    } catch (err) {
+        toast("Scheduling failed: " + err, "error");
+    } finally { 
+        btn.disabled = false; 
+        btn.innerHTML = originalText; 
+    }
+}
+
+/**
+ * SUBMIT DECISION FORM
+ */
+async function submitDecCEO() {
+    const btn = document.getElementById('btn-do-dec-ceo');
+    const originalText = btn.innerHTML;
+
+    const remarks = document.getElementById('ceo-dec-remarks').value;
+    const status = document.getElementById('ceo-dec-status').value;
+
+    // MOM: no score, feedback optional
+
+    btn.disabled = true;
+    btn.classList.add('opacity-70', 'cursor-not-allowed');
+    btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> SAVING & MAILING...`;
+
+    const payload = {
+        candidateId: curCEOLead.Lead_ID,
+        status: status,
+        remarks: remarks,
+        interviewDate: curCEOLead.InterviewDate
+    };
+
+    try {
+        const res = await apiCall('submitCEODecision', payload);
+        toast(res.message);
+        closeModal('modal-act-ceo');
+
+        await loadCEOInterviewStep();
+        await refreshData();
+    } catch(err) {
+        toast("Decision failed: " + err, "error");
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+        btn.innerHTML = originalText;
+    }
+}
+
+function handleCEOSort(key) {
+    if (ceoSortConfig.key === key) {
+        ceoSortConfig.direction = ceoSortConfig.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+        ceoSortConfig.key = key;
+        ceoSortConfig.direction = 'asc';
+    }
+    renderCEOTable();
+}
+
+function updateceoRowsPerPage(val) {
+    ceoRowsPerPage = parseInt(val);
+    ceoCurrentPage = 1;
+    renderCEOTable();
+}
+
+function renderCEOCalendar() {
+    const grid = document.getElementById('calendar-grid-ceo');
+    const label = document.getElementById('cal-month-label-ceo');
+    if (!grid || !label) return;
+
+    grid.innerHTML = '';
+    const year = currentCalDateCEO.getFullYear();
+    const month = currentCalDateCEO.getMonth();
+    
+    label.innerText = currentCalDateCEO.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="bg-slate-50/50 min-h-[120px] p-2"></div>`;
+    }
+
+    const today = new Date();
+    for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = today.getDate() === day && today.getMonth() === month && today.getFullYear() === year;
+        
+        const dayEvents = calendarEventsCEO.filter(e => {
+            const d = new Date(e.date);
+            return d.getDate() === day && d.getMonth() === month && d.getFullYear() === year;
+        });
+
+        let eventsHtml = dayEvents.map(e => `
+            <div class="bg-indigo-600 text-white p-2 rounded-lg mb-1 shadow-sm border-l-4 border-indigo-300 overflow-hidden">
+                <p class="text-[9px] font-black uppercase truncate">${e.candidate}</p>
+                <p class="text-[8px] opacity-80 truncate">Panel: ${e.panel}</p>
+                <p class="text-[8px] font-bold text-indigo-200 truncate">Resp: ${e.hr}</p>
+            </div>
+        `).join('');
+
+        grid.innerHTML += `
+            <div class="bg-white min-h-[120px] p-2 hover:bg-slate-50 transition-colors border-r border-b border-slate-100 relative group">
+                <span class="text-[11px] font-black ${isToday ? 'bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center' : 'text-slate-400'}">
+                    ${day}
+                </span>
+                <div class="mt-2 custom-scrollbar max-h-[90px] overflow-y-auto">
+                    ${eventsHtml}
+                </div>
+            </div>`;
+    }
+}
+
+function changeCEOMonth(dir) {
+    currentCalDateCEO.setMonth(currentCalDateCEO.getMonth() + dir);
+    renderCEOCalendar();
+}
+
+/* ===== MOM: Management Interview is optional — Skip ===== */
+/* ===== MOM: Management Interview Direct Skip (No Modal, No mandatory reason) ===== */
+async function openSkipMgmtModal(id) {
+    const candidate = (allCEOLeads || []).find(x => String(x.Lead_ID) === String(id));
+    if (!candidate) return;
+
+    // 1-Click Confirmation Popup
+    if(!confirm(`Are you sure you want to SKIP the Management Interview for ${candidate.Name}?\nThey will move directly to the Final Decision stage.`)) {
+        return; // User clicked Cancel
+    }
+
+    showLoader(); // Block screen while saving
+    try {
+        const res = await apiCall('skipManagementInterview', {
+            candidateId: candidate.Lead_ID,
+            reason: 'Direct Skip' // Hardcoded reason, no user input needed
+        });
+        toast((res && res.message) || 'Skipped successfully');
+        
+        // Refresh table to remove candidate
+        await loadCEOInterviewStep(); 
+    } catch (err) {
+        toast('Skip failed: ' + err, 'error');
+    } finally {
+        hideLoader();
+    }
+}
+function goToCEOToday() {
+    currentCalDateCEO = new Date();
+    renderCEOCalendar();
+}
+</script>
