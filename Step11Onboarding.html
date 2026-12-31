@@ -98,7 +98,7 @@ function closeModal(modalId) {
 async function loadOnboardingStep() {
   const tbody = document.getElementById('onb-tbody');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 text-xs font-bold uppercase tracking-widest animate-pulse">Loading new joiners...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4"><div class="skel" role="status" aria-label="Loading"><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span></div></td></tr>';
   try {
     onbState.all = (await apiCall('getOnboardingLeads', currentDashboardFilter)) || [];
     onbState.page = 1;
@@ -218,7 +218,7 @@ async function onbOpenHub(id) {
   document.getElementById('onb-hub-name').innerText = l.Name || id;
   document.getElementById('onb-hub-sub').innerText = id + (l.Request_No ? ' · ' + l.Request_No : '') + (l.Position ? ' · ' + l.Position : '');
   document.getElementById('onb-hub-tabs').innerHTML = '';
-  document.getElementById('onb-hub-body').innerHTML = '<div class="p-10 text-center text-sm text-slate-400 font-semibold animate-pulse">Loading...</div>';
+  document.getElementById('onb-hub-body').innerHTML = '<div class="skel" role="status" aria-label="Loading"><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span></div>';
   openModal('onb-hub-modal');
   await onbLoadDetail();
 }

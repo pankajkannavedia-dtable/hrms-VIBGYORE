@@ -27,6 +27,15 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .animate-fadeIn { animation: fadeIn 0.3s ease-in; }
     @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+  /* skeleton loading */
+  .skel{display:block;width:100%;text-align:left}
+  .sk{display:block;height:14px;margin:12px 0;border-radius:8px;background:linear-gradient(90deg,#e6e9f1 25%,#f4f5f9 37%,#e6e9f1 63%);background-size:400% 100%;animation:sk 1.3s ease infinite}
+  .sk.h{height:22px;width:38%;margin-bottom:18px}
+  .sk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+  .sk-cards .sk{height:64px;border-radius:12px;margin:0}
+  @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}}
   </style>
 </head>
 <body class="p-4 md:p-8">
@@ -41,10 +50,7 @@
     </div>
 
     <!-- LOADING -->
-    <div id="loading-overlay" class="p-16 md:p-20 text-center">
-      <div class="loader inline-block w-12 h-12 border-4 border-slate-200 rounded-full mb-4"></div>
-      <p class="text-slate-500 font-bold text-sm">Loading Job Details...</p>
-    </div>
+    <div id="loading-overlay" class="p-16 md:p-20 text-center"><div class="skel" role="status" aria-label="Loading"><span class="sk h"></span><div class="sk-cards"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:70%"></span></div></div>
 
     <!-- FORM -->
     <form id="appForm" class="hidden p-5 md:p-8 space-y-6" onsubmit="handleFormSubmit(event)">

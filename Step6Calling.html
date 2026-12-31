@@ -164,7 +164,7 @@ function clBadge(label) {
 async function loadCallingStep() {
   const tbody = document.getElementById('cl-tbody');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="6" class="p-12 text-center text-slate-400 text-xs font-bold uppercase tracking-widest animate-pulse">Loading candidates...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4"><div class="skel" role="status" aria-label="Loading"><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span></div></td></tr>';
   try {
     const [leads, dailyStats] = await Promise.all([
       apiCall('getLeads', 'Calling', currentDashboardFilter),
@@ -361,7 +361,7 @@ async function clOpenHistory(id) {
   const l = clState.all.find(x => String(x.Lead_ID) === String(id)) || { Name: '', Lead_ID: id };
   document.getElementById('cl-history-cand').innerText = l.Name + ' · ' + l.Lead_ID;
   const body = document.getElementById('cl-history-body');
-  body.innerHTML = '<div class="p-8 text-center text-sm text-slate-400 font-semibold animate-pulse">Loading history...</div>';
+  body.innerHTML = '<div class="skel" role="status" aria-label="Loading"><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span></div>';
   openModal('calling-history-modal');
   try {
     const list = (await apiCall('getCallHistory', id)) || [];
