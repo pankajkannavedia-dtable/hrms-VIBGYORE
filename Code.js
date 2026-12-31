@@ -104,7 +104,7 @@ function doGet(e) {
     t.cid = e.parameter.cid || '';
     t.key = e.parameter.k || '';
     return t.evaluate()
-      .setTitle(t.mode === 'join' ? 'Joining Form - NavaBharath' : 'Document Upload - NavaBharath')
+      .setTitle(t.mode === 'join' ? 'Joining Form - Vibgyor' : 'Document Upload - Vibgyor')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
@@ -115,7 +115,7 @@ function doGet(e) {
       var template = HtmlService.createTemplateFromFile('CandidateForm');
       template.reqNo = e.parameter.req;
       return template.evaluate()
-        .setTitle('Job Application - NavaBharath')
+        .setTitle('Job Application - Vibgyor')
         .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
         .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     } catch (err) {
@@ -128,7 +128,7 @@ function doGet(e) {
   // 3. MAIN HRMS DASHBOARD
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
-    .setTitle('Navabharath HRMS')
+    .setTitle('Vibgyor HRMS')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -1964,7 +1964,7 @@ function scheduleFinalInterview(clientAuth, payload) {
 
       hrSendMail_({
         to: candInfo.email,
-        subject: `Technical Interview Invitation - ${candInfo.name} | NavaBharath`,
+        subject: `Technical Interview Invitation - ${candInfo.name} | Vibgyor`,
         htmlBody: hrInterviewInviteEmail_('Technical Interview', candInfo, times, payload, isOffline, location, meetLink)
       });
     } catch (e) {
@@ -2026,7 +2026,7 @@ function submitFinalInterviewDecision(clientAuth, payload) {
 function sendFinalFeedbackEmail(candInfo, payload) {
   return hrSendMail_({
     to: candInfo.email,
-    subject: `Technical Interview Update - ${candInfo.name} | NavaBharath`,
+    subject: `Technical Interview Update - ${candInfo.name} | Vibgyor`,
     htmlBody: hrFeedbackEmail_('Technical Interview', candInfo, payload,
       'Congratulations! You have cleared the Technical round. Our team will contact you shortly regarding the next steps.')
   });
@@ -2115,7 +2115,7 @@ function scheduleCEOInterview(clientAuth, payload) {
 
       hrSendMail_({
         to: candInfo.email,
-        subject: `Management Interview Invitation - ${candInfo.name} | NavaBharath`,
+        subject: `Management Interview Invitation - ${candInfo.name} | Vibgyor`,
         htmlBody: hrInterviewInviteEmail_('Management Interview', candInfo, times, payload, isOffline, location, meetLink)
       });
     } catch (e) {
@@ -2167,7 +2167,7 @@ function submitCEODecision(clientAuth, payload) {
 function sendCEOFeedbackEmail(candInfo, payload) {
   return hrSendMail_({
     to: candInfo.email,
-    subject: `Recruitment Update: Management Interview Round - ${candInfo.name} | NavaBharath`,
+    subject: `Recruitment Update: Management Interview Round - ${candInfo.name} | Vibgyor`,
     htmlBody: hrFeedbackEmail_('Management Interview', candInfo, payload,
       'Congratulations! You have been shortlisted for the HR Interview round. Our team will share the schedule with you shortly.')
   });
@@ -2277,7 +2277,7 @@ function scheduleHRInterview(clientAuth, payload) {
 
       hrSendMail_({
         to: candInfo.email,
-        subject: `Interview Invitation - ${candInfo.name} | NavaBharath`,
+        subject: `Interview Invitation - ${candInfo.name} | Vibgyor`,
         htmlBody: hrInterviewInviteEmail_('HR Interview', candInfo, times, payload, isOffline, location, meetLink)
       });
     } catch (e) {
@@ -2332,7 +2332,7 @@ function submitHRDecision(clientAuth, payload) {
 function sendHRFeedbackEmail(candInfo, payload) {
   return hrSendMail_({
     to: candInfo.email,
-    subject: `Recruitment Update: HR-Level Interview Round - ${candInfo.name} | NavaBharath`,
+    subject: `Recruitment Update: HR-Level Interview Round - ${candInfo.name} | Vibgyor`,
     htmlBody: hrFeedbackEmail_('HR Interview', candInfo, payload,
       'Congratulations! You have cleared all interview rounds. Our HR team will share the offer details with you shortly.')
   });
@@ -2914,7 +2914,7 @@ function sendOnboardingLinkEmail(clientAuth, payload) {
     const docList = ONB_DOCUMENTS.map(d => d.name + (d.required ? '' : ' (if applicable)')).join(', ');
     let content =
       '<p style="margin:0 0 10px;">Hello <b>' + hrEsc_(info.name) + '</b>,</p>' +
-      '<p style="margin:0 0 14px;">Welcome to NavaBharath! Please complete your onboarding formalities as outlined below:</p>';
+      '<p style="margin:0 0 14px;">Welcome to Vibgyor! Please complete your onboarding formalities as outlined below:</p>';
 
     if (mode === 'docs') {
       content += '<div style="margin:0 0 16px;padding:16px;background:#f8faff;border:1px solid #eef1f8;border-radius:10px;">' +
@@ -2933,7 +2933,7 @@ function sendOnboardingLinkEmail(clientAuth, payload) {
 
     hrSendMail_({
       to: info.email,
-      subject: (mode === 'join' ? 'Complete Your Joining Form' : 'Document Submission') + ' - ' + info.name + ' | NavaBharath',
+      subject: (mode === 'join' ? 'Complete Your Joining Form' : 'Document Submission') + ' - ' + info.name + ' | Vibgyor',
       htmlBody: hrWrapEmail_('Onboarding Process', content)
     });
     return { success: true, message: (mode === 'join' ? 'Joining Form link' : 'Document upload link') + ' sent to ' + info.email };
@@ -3405,12 +3405,12 @@ function applicantCount_(reqNo) {
 }
 
 
-const HR_MAIL_SENDER_NAME = 'Navabharath HR';
+const HR_MAIL_SENDER_NAME = 'Vibgyor HR';
 const HR_REPLY_TO = '';   // 👈 HR official email (empty = no reply-to)
-const HR_SIGNATURE_HTML = 'HR Team<br>Navabharath Packaging';
-const HR_EMAIL_LOGO_URL = 'https://5.imimg.com/data5/JY/MJ/QS/SELLER-4275406/capture-90x90.PNG';
-const HR_BRAND_NAME = 'NAVABHARATH PACKAGING';
-const HR_BRAND_ADDR = 'Hyderabad, Telangana';   // 👈 put the full office address here
+const HR_SIGNATURE_HTML = 'HR Team<br>Vibgyor Poly Additives';
+const HR_EMAIL_LOGO_URL = 'https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png';
+const HR_BRAND_NAME = 'VIBGYOR POLY ADDITIVES';
+const HR_BRAND_ADDR = '';   // 👈 put the VIBGYOR office address here (hidden while empty)
 
 /** All candidate mails go through this: sender name + reply-to +  template *//** 
  * Final clean version - Isse purane wale hrSendMail_ ko replace kar dein 
@@ -3438,7 +3438,7 @@ function hrWrapEmail_(title, contentHtml) {
             <td style="vertical-align:middle;padding-right:14px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                 <td width="52" height="52" align="center" valign="middle" bgcolor="#ffffff" style="width:52px;height:52px;background:#ffffff;border-radius:12px;">
-                  <img src="${HR_EMAIL_LOGO_URL}" width="40" height="40" alt="NavaBharath" border="0" style="display:block;width:40px;height:40px;border:0;">
+                  <img src="${HR_EMAIL_LOGO_URL}" width="40" alt="Vibgyor" border="0" style="display:block;width:40px;height:auto;border:0;">
                 </td>
               </tr></table>
             </td>
@@ -3455,11 +3455,11 @@ function hrWrapEmail_(title, contentHtml) {
       </td></tr>
       <tr><td style="padding:14px 28px 24px;color:#1b2140;font-size:14px;line-height:1.7;">${contentHtml}</td></tr>
       <tr><td style="padding:16px 28px 22px;border-top:1px solid #e6eaf3;font-size:11px;color:#8992ac;line-height:1.6;">
-        This is an automated email from <b style="color:#5a6178;">NavaBharath HR</b>.${HR_REPLY_TO ? ' For any query, simply reply to this email.' : ' Please do not reply directly to this email.'}
+        This is an automated email from <b style="color:#5a6178;">Vibgyor HR</b>.${HR_REPLY_TO ? ' For any query, simply reply to this email.' : ' Please do not reply directly to this email.'}
       </td></tr>
     </table>
     <div style="text-align:center;font-size:10.5px;color:#a6adc4;margin-top:14px;">
-      © ${new Date().getFullYear()} NavaBharath (India) Limited. All rights reserved.
+      © ${new Date().getFullYear()} Vibgyor Poly Additives Pvt. Ltd. All rights reserved.
     </div>
   </div>`;
 }
@@ -3497,7 +3497,7 @@ function hrInterviewInviteEmail_(round, candInfo, times, payload, isOffline, loc
   const content =
     '<p style="margin:0 0 10px;">Hello <b>' + hrEsc_(candInfo.name) + '</b>,</p>' +
     '<p style="margin:0 0 12px;">We are pleased to invite you for the <b>' + hrEsc_(round) + '</b> for the <b>' +
-      hrEsc_(candInfo.designation || 'applied') + '</b> position at NavaBharath.</p>' +
+      hrEsc_(candInfo.designation || 'applied') + '</b> position at Vibgyor.</p>' +
     hrInfoTable_([
       ['Interview Round', hrEsc_(round)],
       ['Date &amp; Time', hrEsc_(times.formattedTimeIST)],
