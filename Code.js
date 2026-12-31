@@ -3,8 +3,8 @@
 // ============================================================================
 // GLOBAL CONSTANTS
 // ============================================================================
-const JD_FOLDER_ID = '1xW1imy0UQDN01Fw8eldQMzWpjScBLhQd';
-const RESUME_FOLDER_ID = '1PPo2EYh6GbOySIHZaSWxhcBTVVUXYOxK';
+const JD_FOLDER_ID = '10YV7QFWyq6JLAeSTwz_o475PhgAOX3fL';
+const RESUME_FOLDER_ID = '1SKi_PI4OkoU7H4QK-JcjSHHmbRYKA6oK';
 
 /**
  * Unified Database Schema (used only by initDB() to create missing sheets)
@@ -2571,7 +2571,7 @@ const ONB_JOIN_FIELDS = [
 ];
 
 /** Drive folder for onboarding documents (blank = Resume folder). One sub-folder per candidate. */
-const ONB_FOLDER_ID = '';
+const ONB_FOLDER_ID = '1u9VD9UGxzDkbUsugYxGIsLjYrVOGBl7T';
 
 /** Onboarding sheets (auto-created with headers on first use) */
 const ONB_SHEETS = {
