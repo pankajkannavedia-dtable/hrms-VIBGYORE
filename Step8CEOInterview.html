@@ -221,7 +221,7 @@ let calendarEventsCEO = [];
  */
 async function loadCEOInterviewStep() {
     try {
-        showLoader();
+        tableLoading('ceo-tbody');
         ceoCurrentPage = 1;
         
         const [leads, dailyStats, calEvents] = await Promise.all([
@@ -241,8 +241,8 @@ async function loadCEOInterviewStep() {
         
     } catch (e) { 
         console.error("Management Interview Load Error:", e);
-    } finally {
-        hideLoader();
+        const tbody = document.getElementById('ceo-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="' + tbody.closest('table').querySelectorAll('thead th').length + '" class="p-12 text-center text-rose-500 text-xs font-bold">Could not load data.</td></tr>';
     }
 }
 

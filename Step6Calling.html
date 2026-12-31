@@ -164,7 +164,7 @@ function clBadge(label) {
 async function loadCallingStep() {
   const tbody = document.getElementById('cl-tbody');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-4"><div class="skel" role="status" aria-label="Loading"><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span></div></td></tr>';
+  tableLoading('cl-tbody');
   try {
     const [leads, dailyStats] = await Promise.all([
       apiCall('getLeads', 'Calling', currentDashboardFilter),

@@ -235,7 +235,7 @@ let finalCalendarEvents = [];
  */
 async function loadFinalInterviewStep() {
     try {
-        showLoader();
+        tableLoading('final-tbody');
         finalCurrentPage = 1;
         
         // Pass current filter to backend APIs (parallel)
@@ -256,8 +256,8 @@ async function loadFinalInterviewStep() {
  
     } catch (e) { 
         console.error("Technical Interview Load Error:", e);
-    } finally {
-        hideLoader();
+        const tbody = document.getElementById('final-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="' + tbody.closest('table').querySelectorAll('thead th').length + '" class="p-12 text-center text-rose-500 text-xs font-bold">Could not load data.</td></tr>';
     }
 }
 

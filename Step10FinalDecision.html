@@ -117,7 +117,7 @@ let decSortConfig = { key: null, direction: 'asc' };
  */
 async function loadFinalDecisionStep() {
     try {
-        showLoader();
+        tableLoading('decision-tbody');
         decCurrentPage = 1; 
         
         const [leads, dailyStats] = await Promise.all([
@@ -133,8 +133,8 @@ async function loadFinalDecisionStep() {
         
     } catch (e) { 
         console.error("Decision Load Error:", e);
-    } finally {
-        hideLoader();
+        const tbody = document.getElementById('decision-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="' + tbody.closest('table').querySelectorAll('thead th').length + '" class="p-12 text-center text-rose-500 text-xs font-bold">Could not load data.</td></tr>';
     }
 }
 

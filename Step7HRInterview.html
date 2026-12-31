@@ -252,7 +252,7 @@ let calendarEvents = [];
  */
 async function loadHRInterviewStep() {
     try {
-        showLoader();
+        tableLoading('hr-tbody');
         hrCurrentPage = 1;
         
         // Pass current filter to backend APIs
@@ -273,8 +273,8 @@ async function loadHRInterviewStep() {
         
     } catch (e) { 
         console.error("HR Interview Load Error:", e);
-    } finally {
-        hideLoader();
+        const tbody = document.getElementById('hr-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="' + tbody.closest('table').querySelectorAll('thead th').length + '" class="p-12 text-center text-rose-500 text-xs font-bold">Could not load data.</td></tr>';
     }
 }
 
